@@ -1,3 +1,4 @@
+import "@fontsource/oswald/300.css";
 import "@fontsource/bebas-neue/400.css";
 import React from "react";
 import ReactDOM from "react-dom/client";
