@@ -125,8 +125,10 @@
       height: var(--hit, 0);
     }
     strong { transition: color 0.2s; }
-    &:hover strong,
     &:focus-visible strong { color: $accent-text; }
+    @include mouse {
+      &:hover strong { color: $accent-text; }
+    }
     &:focus-visible { outline: 2px solid $accent; outline-offset: 4px; }
 
     strong {
