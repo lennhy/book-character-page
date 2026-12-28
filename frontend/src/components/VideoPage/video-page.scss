@@ -67,6 +67,19 @@
     }
   }
 
+  // hover: the box turns 15 degrees sideways in 3d. the hover is read from the card around
+  // it, which stays still, so the box can't turn out from under the mouse and flicker
+  &__button {
+    transform: perspective(900px) rotateY(0deg);
+    transition: transform 0.7s cubic-bezier(0.3, 0, 0.15, 1);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &__button:focus-visible { transform: perspective(900px) rotateY(15deg); }
+    @include mouse {
+      &:hover &__button { transform: perspective(900px) rotateY(15deg); }
+    }
+  }
+
   // while playing: the video fills the box and everything else in it is hidden
   &__player {
     position: absolute;
