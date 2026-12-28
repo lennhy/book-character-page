@@ -3,9 +3,10 @@ import { Link } from "react-router-dom";
 import * as THREE from "three";
 import data from "./face-cubes.json";
 import { HOLOGRAMS, createHologram } from "./holograms";
-import { INTRO_SECONDS, createIntro } from "./intro";
+import { INTRO_SECONDS, buildHead, createIntro, headMaterial } from "./intro";
 import "./cube-face.scss";
 
+const HOLD = [1, 0.62, 0.34, 0.14]; // how freely each layer breaks away, from the surface inward
 const REACH = 14; // how far from the pointer cubes break apart, in cubes (the face is 30 wide)
 
 // phones, upright or sideways. keep in sync with the "phone" mixin in _mixins.scss
@@ -47,39 +48,47 @@ export default function CubeFace({ play = true }) {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(35, 1, 1, 600);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.35));
-    const key = new THREE.DirectionalLight(0xffffff, 2.2);
-    key.position.set(-30, 40, 60);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.17));
+    // from high on the left, so the brow, nose, lips and jaw throw real shadows
+    const key = new THREE.DirectionalLight(0xffffff, 3.1);
+    key.position.set(-42, 52, 62);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    Object.assign(key.shadow.camera, { left: -36, right: 36, top: 36, bottom: -36, near: 10, far: 170 });
+    key.shadow.bias = -0.0015;
+    key.shadow.normalBias = 0.25;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     scene.add(key);
     const rim = new THREE.PointLight(0x6c9bd1, 1400, 160);
     rim.position.set(30, -10, 30);
     scene.add(rim);
 
     // ------------------------------------------------------------- cubes
-    const cubes = data.cubes;
+    const head = buildHead(data.cubes); // a solid head, not a mask: about 9 cubes deep
+    const cubes = head.rest;
     const count = cubes.length;
     const mesh = new THREE.InstancedMesh(
       new THREE.BoxGeometry(0.95, 0.95, 0.95),
-      new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.25 }),
+      headMaterial(),
       count
     );
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    scene.add(mesh);
+    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.frustumCulled = false;
 
-    const DEPTH = 7;
     const home = new Float32Array(count * 3); // where each cube belongs
     const pos = new Float32Array(count * 3); // where it is now
     const vel = new Float32Array(count * 3);
+    const settled = new Uint8Array(count); // 1 = drawn in place, nothing to update
     const loose = new Float32Array(count); // 0 = in place, 1 = fully broken away by the pointer
     const drift = Float32Array.from({ length: count * 3 }, () => Math.random() * 2 - 1); // each cube's own direction
     const tint = new Float32Array(count * 3); // each cube takes its colour from the photo
-    cubes.forEach(([x, y, z, , cr, cg, cb], i) => {
-      tint[i * 3] = Math.min(1, (cr / 255) * 1.15);
-      tint[i * 3 + 1] = Math.min(1, (cg / 255) * 1.15);
-      tint[i * 3 + 2] = Math.min(1, (cb / 255) * 1.15);
-      home[i * 3] = x;
-      home[i * 3 + 1] = y;
-      home[i * 3 + 2] = z * DEPTH;
+    const layer = new Uint8Array(count); // 0 = surface, higher = deeper inside the head
+    cubes.forEach((c, i) => {
+      tint.set([c.r, c.g, c.b], i * 3);
+      home.set([c.x, c.y, c.z], i * 3);
+      layer[i] = c.k;
     });
     pos.set(home);
 
@@ -89,7 +98,7 @@ export default function CubeFace({ play = true }) {
     scene.add(faceGroup);
 
     // the entrance has its own cubes; the normal face takes over when it ends
-    let intro = reduceMotion ? null : createIntro(cubes, DEPTH, scene);
+    let intro = reduceMotion ? null : createIntro(head, scene);
     let introStart = 0;
     let awake = reduceMotion ? 1 : 0; // eases the idle movement in after the entrance
     faceGroup.visible = !intro;
@@ -158,7 +167,7 @@ export default function CubeFace({ play = true }) {
       camera.position.set(0, 0, Math.max(distH, distW));
       camera.updateProjectionMatrix();
       // phones: tells the css where the top of the head is, so the hint sits just above it
-      const headTop = faceY + Math.max(...cubes.map((c) => c[1]));
+      const headTop = faceY + Math.max(...cubes.map((c) => c.y));
       const viewH = 2 * camera.position.z * Math.tan(fov / 2);
       hintRef.current?.style.setProperty("--head-top", `${(0.5 - headTop / viewH) * h}px`);
       layoutPhone();
@@ -214,7 +223,7 @@ export default function CubeFace({ play = true }) {
     const dummy = new THREE.Object3D();
     const color = new THREE.Color();
     const clock = new THREE.Clock();
-    const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -10); // through the middle of the face, not behind it
     const ray = new THREE.Raycaster();
     let raf;
     let tilt = { x: 0, y: 0 };
@@ -286,15 +295,26 @@ export default function CubeFace({ play = true }) {
         const dx = hx - px, dy = hy - py;
         const d2 = dx * dx + dy * dy;
         const near = Math.max(0, 1 - d2 / (REACH * REACH));
-        const apart = near * near;
+        // the surface breaks away, the layers under it only stir, and the core stays put,
+        // so there is always solid head behind the gap
+        const k = layer[i];
+        const apart = near * near * (HOLD[k] || 0);
         if (apart > 0) {
-          hx += (dx * 0.6 + drift[i3] * 1.5) * apart;
-          hy += (dy * 0.6 + drift[i3 + 1] * 1.5) * apart;
-          hz += (5 + drift[i3 + 2] * 5) * apart;
+          hx += (dx * 0.5 + drift[i3] * 1.7) * apart;
+          hy += (dy * 0.5 + drift[i3 + 1] * 1.7) * apart;
+          hz += (5 + drift[i3 + 2] * 4.5) * apart;
         }
+        // cubes inside the head that are home already don't need moving again
+        if (k > 0 && apart === 0 && loose[i] < 0.002) {
+          if (settled[i]) continue;
+          settled[i] = 1;
+          loose[i] = 0;
+          pos[i3] = hx; pos[i3 + 1] = hy; pos[i3 + 2] = hz;
+          vel[i3] = vel[i3 + 1] = vel[i3 + 2] = 0;
+        } else settled[i] = 0;
         loose[i] += (apart - loose[i]) * Math.min(1, dt * 6);
         // slow breathing so the face never looks frozen
-        if (!reduceMotion) hz += Math.sin(t * 1.3 + hx * 0.4 + hy * 0.3) * 0.25 * awake;
+        if (!reduceMotion && k === 0) hz += Math.sin(t * 1.3 + hx * 0.4 + hy * 0.3) * 0.25 * awake;
 
         // spring toward target
         vel[i3] += (hx - pos[i3]) * 38 * dt;
@@ -306,6 +326,7 @@ export default function CubeFace({ play = true }) {
 
         dummy.position.set(pos[i3], pos[i3 + 1], pos[i3 + 2]);
         dummy.rotation.set(drift[i3 + 1] * loose[i] * 0.9, drift[i3] * loose[i] * 0.9, 0);
+        dummy.scale.setScalar(k ? 1.07 : 1); // inner cubes overlap, so no light leaks through
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);
 

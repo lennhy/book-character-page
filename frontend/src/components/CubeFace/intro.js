@@ -6,8 +6,8 @@ import data from "./face-scream.json";
 //
 // face-scream.json holds the same cube face in 8 steps from mouth closed to slightly open:
 // brightness, visibility and real head depth for every cell of a 30 x 52 grid.
-// the head is only this deep during the entrance. at the end it eases into the exact
-// resting face, so swapping to the normal cubes can't be seen.
+// it ends in exactly the pose of the resting face, which is built from the same cubes
+// (buildHead), so the swap can't be seen.
 export const INTRO_SECONDS = 6.5;
 
 const { cols: COLS, rows: ROWS, levels: LEVELS, ramp: RAMP } = data;
@@ -40,7 +40,7 @@ const move = (from, to, ...points) => {
 const SWING = move(1.4, 4.3, 0.45, 0, 0.3, 1); // head comes down, in one continuous arc
 const OPEN = move(3.5, 5.1, 0.45, 0, 0.4, 1); // the jaw starts before the head has landed
 const CLOSE = move(5.1, 6.34, 0.45, 0, 0.35, 1);
-const SETTLE = move(5.0, 6.4, 0.45, 0, 0.35, 1); // full head depth back to the resting face
+const SETTLE = move(5.0, 6.4, 0.45, 0, 0.35, 1); // the chin light fades out
 const LIGHT = move(2.0, 4.0, 0.4, 0, 0.4, 1);
 const LAG = 0.1; // the chin trails the forehead by this many seconds, so the head flexes a little
 
@@ -59,24 +59,36 @@ function pose(t, euler) {
   euler.set((-66 * (1 - s) - 2.5 * throwBack) * DEG, (-7 * (1 - s) - 15 * arc) * DEG, (3 * (1 - s) + 5 * arc) * DEG);
 }
 
-// cubes: the resting face, [x, y, z, brightness, r, g, b]. restDepth: how deep its z is drawn
-export function createIntro(cubes, restDepth, scene) {
-  const light = bytes(data.light); // 200 = the face's brightest blue, above that is teeth
-  const alpha = bytes(data.alpha);
-  const depth = bytes(data.depth); // tenths of a cube
-  const level = (arr, n, c) => arr[n * CELLS + c];
+const LAYERS = 6; // the head is at least this many cubes thick everywhere
+const light = bytes(data.light); // 200 = the face's brightest blue, above that is teeth
+const alpha = bytes(data.alpha);
+const depth = bytes(data.depth); // tenths of a cube
+const level = (arr, n, c) => arr[n * CELLS + c];
 
-  const restZ = new Float32Array(CELLS);
+// deepens the shadows: the darker a cube is in the photo, the more it is pulled down,
+// while the bright side of the face stays as it is
+const deepen = (color) => color.multiplyScalar(Math.min(1.1, Math.max(0, color.b / 0.68)) ** 1.45);
+const SKIN = { roughness: 0.62, metalness: 0.1 };
+export const headMaterial = () => new THREE.MeshStandardMaterial(SKIN);
+const shadeOf = (k) => (k ? 0.72 : 1.3); // cubes under the surface are a little darker
+
+// where a cube sits on the upright head. k = how many cubes behind the surface.
+// they curve inward the further back they are, so the skull and jaw are round, not a box
+function place(c, z, k, out) {
+  const curve = Math.min(1, k / 20) ** 1.7;
+  const x = (c % COLS) - 14.5;
+  const y = 21.5 - Math.floor(c / COLS);
+  return out.set(x * (1 - 0.3 * curve), y * (1 - 0.34 * curve), z - k);
+}
+
+// the solid head: one cube per cell for the surface, plus cubes stacked behind it, deeper
+// wherever the neighbour sits further back, so there is never a hole to see through.
+// cubes: the face, [x, y, z, brightness, r, g, b]
+export function buildHead(cubes) {
   const restColor = new Array(CELLS).fill(null);
-  cubes.forEach(([x, y, z, , r, g, b]) => {
-    const c = Math.round(21.5 - y) * COLS + Math.round(x + 14.5);
-    restZ[c] = z * restDepth;
-    restColor[c] = [r / 255, g / 255, b / 255];
+  cubes.forEach(([x, y, , , r, g, b]) => {
+    restColor[Math.round(21.5 - y) * COLS + Math.round(x + 14.5)] = [r / 255, g / 255, b / 255];
   });
-
-  // one cube per cell for the surface, plus cubes stacked behind it wherever the
-  // neighbour sits deeper, so the head is solid from below and from the side
-  const parts = []; // [cell, how many cubes behind the surface]
   // how many cubes cell c needs behind it at one step of the mouth (-1 = cell is empty)
   const stack = (n, c) => {
     if (level(alpha, n, c) < 8) return -1;
@@ -87,14 +99,27 @@ export function createIntro(cubes, restDepth, scene) {
       const open = a < 0 || a >= CELLS || level(alpha, n, a) < 128;
       return open ? (side === 1 ? -9 : -5) : level(depth, n, a) / 10;
     });
-    return Math.max(1, Math.ceil(z - Math.min(...floors)) - 1); // at least one, so nothing shows through the seams
+    return Math.max(LAYERS - 1, Math.ceil(z - Math.min(...floors)) - 1);
   };
+  const parts = []; // [cell, how many cubes behind the surface]
+  const rest = []; // the same cubes on the resting face: { x, y, z, k, r, g, b }
+  const at = new THREE.Vector3();
+  const color = new THREE.Color();
   for (let c = 0; c < CELLS; c++) {
     let behind = -1;
     for (let n = 0; n < LEVELS; n++) behind = Math.max(behind, stack(n, c));
-    for (let k = 0; k <= behind; k++) parts.push([c, k]);
+    for (let k = 0; k <= behind; k++) {
+      parts.push([c, k]);
+      if (!restColor[c]) continue;
+      place(c, level(depth, 0, c) / 10, k, at);
+      deepen(color.setRGB(...restColor[c])).multiplyScalar(shadeOf(k));
+      rest.push({ x: at.x, y: at.y, z: at.z, k, r: color.r, g: color.g, b: color.b });
+    }
   }
+  return { parts, rest, restColor };
+}
 
+export function createIntro({ parts, restColor }, scene) {
   // where every cube starts: scattered in a wide ring, some of them behind the viewer
   const from = parts.map(([, k]) => {
     const a = Math.random() * Math.PI * 2;
@@ -105,11 +130,12 @@ export function createIntro(cubes, restDepth, scene) {
   const count = parts.length;
   const mesh = new THREE.InstancedMesh(
     new THREE.BoxGeometry(0.95, 0.95, 0.95),
-    new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.25 }),
+    headMaterial(),
     count
   );
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   mesh.frustumCulled = false;
+  mesh.castShadow = mesh.receiveShadow = true;
   const under = new THREE.PointLight(0x9cc4f0, 0, 200); // lights the chin from below
   under.position.set(-14, -38, 50);
   scene.add(mesh, under);
@@ -135,10 +161,6 @@ export function createIntro(cubes, restDepth, scene) {
   // t: seconds into the entrance. faceY: where the face sits on this screen
   const update = (t, faceY) => {
     const mouth = mouthAt(t);
-    const solid = 1 - SETTLE(t);
-    // matte while it swings through the light, back to the resting shine by the end
-    mesh.material.roughness = 0.45 + 0.4 * solid;
-    mesh.material.metalness = 0.25 - 0.2 * solid;
     for (let r = 0; r < ROWS; r++) {
       pose(t - (LAG * r) / (ROWS - 1), euler);
       quat.setFromEuler(euler);
@@ -154,13 +176,9 @@ export function createIntro(cubes, restDepth, scene) {
     for (let i = 0; i < parts.length; i++) {
       const [c, k] = parts[i];
       const a = Math.max(0, Math.min(1, (mix(alpha, c) / 255 - 0.4) / 0.6)); // no lingering crumbs at the edges
-      const s = a * (k ? Math.min(1, solid * 3) * Math.max(0, a * 2 - 1) : 1);
-      const z = (mix(depth, c) / 10 - k) * solid + restZ[c] * (1 - solid);
-      // the cubes behind curve inward, so the jaw and skull are rounded, not a box
-      const x = (c % COLS) - 14.5;
-      const y = 21.5 - Math.floor(c / COLS);
-      const curve = Math.min(1, k / 20) ** 1.7 * solid;
-      vec.set(x * (1 - 0.3 * curve), y * (1 - 0.34 * curve) - PIVOT, z);
+      const s = k ? Math.max(0, a * 2 - 1) : a;
+      place(c, mix(depth, c) / 10, k, vec);
+      vec.y -= PIVOT;
       const home = rows[Math.floor(c / COLS)];
       const start = from[i];
       const e = t > FLIGHT + SPREAD ? 1 : glide((t - start.wait) / FLIGHT);
@@ -189,8 +207,7 @@ export function createIntro(cubes, restDepth, scene) {
         color.g += (rc[1] - color.g) * toRest;
         color.b += (rc[2] - color.b) * toRest;
       }
-      const shade = k ? 0.62 : 1.15;
-      color.setRGB(Math.min(1, color.r * shade), Math.min(1, color.g * shade), Math.min(1, color.b * shade));
+      deepen(color).multiplyScalar(shadeOf(k));
       mesh.setColorAt(i, color);
     }
 
