@@ -135,3 +135,21 @@
     color: #fff;
   }
 }
+
+// "home", shown in place of the logo on every page but the landing page.
+// on desktop it lines up with the logo's left edge; on phones it matches "menu"
+.navigation a.nav-links.nav-home {
+  margin-left: -10px;
+  @include mobile {
+    position: absolute;
+    left: 15px;
+    top: 28px;
+    transform: translateY(-50%);
+    margin: 0;
+    padding: 8px 0;
+    font-size: 28px;
+    line-height: 1;
+    background: none;
+    &:hover { color: #fff; transform: translateY(-50%); }
+  }
+}
