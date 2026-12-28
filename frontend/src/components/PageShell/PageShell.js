@@ -4,7 +4,8 @@ import "./page-shell.scss";
 export default function PageShell({ title, children, className = "" }) {
   return (
     <main className={`page-shell ${className}`}>
-      <h1 className="page-shell__title">{title}</h1>
+      {/* visible only to screen readers: the nav already shows the page name */}
+      <h1 className="page-shell__sr">{title}</h1>
       <div className="page-shell__content">{children}</div>
     </main>
   );
