@@ -6,8 +6,8 @@ import { HOLOGRAMS, createHologram } from "./holograms";
 import { INTRO_SECONDS, buildHead, createIntro, headMaterial } from "./intro";
 import "./cube-face.scss";
 
-const HOLD = [1, 0.62, 0.34, 0.14]; // how freely each layer breaks away, from the surface inward
-const REACH = 14; // how far from the pointer cubes break apart, in cubes (the face is 30 wide)
+const HOLD = [1, 0.62, 0.34, 0.14]; // how much each layer follows, from the surface inward
+const REACH = 14; // how far from the pointer cubes loosen, in cubes (the face is 30 wide)
 
 // phones, upright or sideways. keep in sync with the "phone" mixin in _mixins.scss
 const PHONE = "(max-width: 900px), (max-height: 500px) and (pointer: coarse)";
@@ -81,7 +81,7 @@ export default function CubeFace({ play = true }) {
     const pos = new Float32Array(count * 3); // where it is now
     const vel = new Float32Array(count * 3);
     const settled = new Uint8Array(count); // 1 = drawn in place, nothing to update
-    const loose = new Float32Array(count); // 0 = in place, 1 = fully broken away by the pointer
+    const loose = new Float32Array(count); // 0 = in place, 1 = fully loosened by the pointer
     const drift = Float32Array.from({ length: count * 3 }, () => Math.random() * 2 - 1); // each cube's own direction
     const tint = new Float32Array(count * 3); // each cube takes its colour from the photo
     const layer = new Uint8Array(count); // 0 = surface, higher = deeper inside the head
@@ -290,19 +290,19 @@ export default function CubeFace({ play = true }) {
       for (let i = 0; i < count; i++) {
         const i3 = i * 3;
         let hx = home[i3], hy = home[i3 + 1], hz = home[i3 + 2];
-        // cubes near the pointer break apart: they spread out from it, scatter a little
-        // each in their own direction, and float forward off the face
+        // cubes near the pointer loosen: even gaps open between them and they swell
+        // forward a little, but they keep their order so the face always holds together
         const dx = hx - px, dy = hy - py;
         const d2 = dx * dx + dy * dy;
         const near = Math.max(0, 1 - d2 / (REACH * REACH));
-        // the surface breaks away, the layers under it only stir, and the core stays put,
-        // so there is always solid head behind the gap
+        // the layers under the surface follow less and less, and the core stays put,
+        // so there is always solid head behind the gaps
         const k = layer[i];
         const apart = near * near * (HOLD[k] || 0);
         if (apart > 0) {
-          hx += (dx * 0.5 + drift[i3] * 1.7) * apart;
-          hy += (dy * 0.5 + drift[i3 + 1] * 1.7) * apart;
-          hz += (5 + drift[i3 + 2] * 4.5) * apart;
+          hx += (dx * 0.24 + drift[i3] * 0.12) * apart;
+          hy += (dy * 0.24 + drift[i3 + 1] * 0.12) * apart;
+          hz += (1.6 + drift[i3 + 2] * 0.55) * apart;
         }
         // cubes inside the head that are home already don't need moving again
         if (k > 0 && apart === 0 && loose[i] < 0.002) {
@@ -325,7 +325,7 @@ export default function CubeFace({ play = true }) {
         pos[i3] += vel[i3] * dt; pos[i3 + 1] += vel[i3 + 1] * dt; pos[i3 + 2] += vel[i3 + 2] * dt;
 
         dummy.position.set(pos[i3], pos[i3 + 1], pos[i3 + 2]);
-        dummy.rotation.set(drift[i3 + 1] * loose[i] * 0.9, drift[i3] * loose[i] * 0.9, 0);
+        dummy.rotation.set(drift[i3 + 1] * loose[i] * 0.1, drift[i3] * loose[i] * 0.1, 0);
         dummy.scale.setScalar(k ? 1.07 : 1); // inner cubes overlap, so no light leaks through
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);
