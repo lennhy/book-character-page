@@ -63,7 +63,7 @@
       width: 100%;
       box-sizing: border-box;
       &::placeholder { color: rgba(255, 255, 255, 0.4); }
-      &:focus { outline: none; border-color: $accent; box-shadow: 0 0 14px rgba(108, 155, 209, 0.45); }
+      &:focus { outline: none; border-color: $accent; box-shadow: 0 0 14px rgba(255, 30, 45, 0.45); }
     }
     select option { background: $dark; }
     textarea { min-height: 150px; resize: vertical; border-radius: 22px; }
@@ -82,14 +82,14 @@
     font: 400 26px $font;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: $dark;
+    color: $light;
     background: $accent;
     border: 0;
     border-radius: 6px;
     padding: 10px 28px;
     cursor: pointer;
     transition: transform 0.15s, box-shadow 0.2s;
-    &:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(108, 155, 209, 0.4); }
+    &:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(255, 30, 45, 0.4); }
     &:disabled { opacity: 0.6; cursor: wait; }
   }
   &__error { color: #ddd; font-family: $font; font-size: 14px; }

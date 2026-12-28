@@ -4,6 +4,7 @@
   "private": true,
   "dependencies": {
     "@fontsource/bebas-neue": "^6.0.0",
+    "@fontsource/raleway": "^6.0.1",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-router-dom": "^6.14.2",
