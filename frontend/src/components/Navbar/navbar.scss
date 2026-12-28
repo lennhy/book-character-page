@@ -92,7 +92,10 @@
   }
   .navigation .right {
     display: flex;
+    flex-direction: column;
     align-items: center;
+    gap: 7px;
+    padding-top: 10px;
   }
   .navigation img {
     margin: 0 28px 0 0;
@@ -102,14 +105,25 @@
 .navigation a.nav-links {
   font-family: $font;
   font-weight: 400;
-  font-size: 24px;
+  font-size: clamp(16px, 1.88vw, 24px); // keeps every link on one line on small laptops
   letter-spacing: 0.06em;
+  white-space: nowrap;
   margin: 0 4px;
+}
+.nav-cta-headline {
+  margin: 0;
+  font-family: $font;
+  font-size: clamp(16px, 1.5vw, 20px);
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fff;
 }
 .navigation a.nav-links.nav-cta {
   border: 0;
   border-radius: 4px;
-  padding: 12px 30px;
+  padding: 9px clamp(16px, 1.9vw, 30px);
   background: linear-gradient(to right, rgba(108, 155, 209, 0.35) 50%, #ff1e2d 50%);
   background-size: 210% 100%;
   background-position: left bottom;

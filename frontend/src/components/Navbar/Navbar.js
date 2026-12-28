@@ -31,7 +31,8 @@ const Navbar = () => {
           <NavLink className="nav-links" to="/newsletter">Newsletter</NavLink>
         </div>
         <div className="right">
-          <NavLink className="nav-links nav-cta" to="/serviceinquiry">Get In Touch</NavLink>
+          <p className="nav-cta-headline">Start your video campaign</p>
+          <NavLink className="nav-links nav-cta" to="/serviceinquiry">Let's Work Together</NavLink>
         </div>
       </nav>
     </>
