@@ -4,8 +4,6 @@
 // contact: a rounded dark card, picture on the left, quiet filled fields on the right
 .postcard-page .page-shell__content { align-items: center; }
 
-$brush: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 18' preserveAspectRatio='none'><path d='M2 10 C50 4 120 12 220 6 C255 4 280 5 298 4 L298 7 C260 9 200 14 130 13 C70 12 30 16 2 14 Z' fill='%236c9bd1'/></svg>");
-
 .postcard {
   width: 100%;
   max-width: 1120px;
@@ -60,12 +58,6 @@ $brush: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' vie
     textarea { min-height: 110px; resize: vertical; }
   }
 
-  &__brand {
-    font-size: 26px;
-    letter-spacing: 0.12em;
-    color: $light;
-    margin-bottom: 18px;
-  }
   &__title {
     font-size: clamp(44px, 5vw, 66px);
     line-height: 1;
@@ -73,11 +65,6 @@ $brush: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' vie
     letter-spacing: 0.02em;
     color: $light;
     margin: 0;
-  }
-  &__mark {
-    display: inline-block;
-    padding-bottom: 12px;
-    background: $brush no-repeat left bottom / 100% 14px;
   }
   &__lede {
     font-size: 21px;
