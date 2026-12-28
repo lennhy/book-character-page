@@ -163,10 +163,11 @@ export default function CubeFace() {
       const px = hit ? world.x : 999;
       const py = hit ? world.y - faceY : 999;
 
-      // over the face => holograms on (mouse). generous ellipse so they don't flicker
+      // holograms show only while the mouse is on the face. once on, the edge is a
+      // touch wider so they don't flicker right at the outline
       if (pointerIn && !("ontouchstart" in window)) {
-        const inside = (px / 20) ** 2 + (py / 27) ** 2 < 1;
-        const keep = hoverRef.current && (px / 62) ** 2 + (py / 52) ** 2 < 1;
+        const inside = (px / 17) ** 2 + (py / 24) ** 2 < 1;
+        const keep = hoverRef.current && (px / 18.5) ** 2 + (py / 25.5) ** 2 < 1;
         const next = inside || keep;
         if (next !== hoverRef.current) {
           hoverRef.current = next;
