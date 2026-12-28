@@ -3,7 +3,6 @@ import "./flip-box.scss";
 export default function FlipBox() {
     return (
         <>
-        <section className="page-container">
         <div className="flex-center">
             <div className="flip-box">
                 <div className="flip-box-inner">
@@ -16,7 +15,6 @@ export default function FlipBox() {
                 </div>
             </div>
             </div>
-          </section>
         </>
       )
 }

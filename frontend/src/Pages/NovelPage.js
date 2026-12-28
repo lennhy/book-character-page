@@ -1,12 +1,10 @@
 import FlipBox from "../components/FlipBox/FlipBox";
+import PageShell from "../components/PageShell/PageShell";
 
 export default function NovelPage() {
-    return (
-      <>
-        <section className="">
-        <FlipBox/>
-        </section>
-      </>
-    )
-  }
-  
+  return (
+    <PageShell title="illustrated novels">
+      <FlipBox />
+    </PageShell>
+  );
+}

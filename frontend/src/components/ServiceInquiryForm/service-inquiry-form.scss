@@ -2,17 +2,7 @@
 @use "../../styles/partials/mixins" as *;
 
 // contact as a postcard: dotted border, split in two like the reference
-.postcard-page {
-  min-height: 100vh;
-  min-height: 100dvh;
-  @include center-element;
-  padding: 90px 24px 60px;
-  box-sizing: border-box;
-  background: radial-gradient(ellipse at 50% 50%, #1a0508 0%, $dark 65%);
-  color: $light;
-  font-family: $font;
-  text-align: left;
-}
+.postcard-page .page-shell__content { align-items: center; }
 
 .postcard {
   width: 100%;

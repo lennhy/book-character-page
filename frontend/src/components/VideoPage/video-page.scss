@@ -2,32 +2,12 @@
 @use "../../styles/partials/mixins" as *;
 
 // work & play: grid of cards on black, red on hover (same spacing as the reference)
-.work-page {
-  min-height: 100vh;
-  padding: 110px 24px 80px;
-  box-sizing: border-box;
-  background: $dark;
-  color: $light;
-  font-family: $font;
+.work-page__grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 26px;
   text-align: left;
-
-  &__title {
-    max-width: 1200px;
-    margin: 0 auto 28px;
-    font-weight: 300;
-    font-size: clamp(32px, 5vw, 56px);
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    &::after { content: ""; display: block; width: 64px; height: 3px; margin-top: 12px; background: $accent; }
-  }
-
-  &__grid {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 26px;
-  }
 }
 
 .work-card {

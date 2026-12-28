@@ -1,5 +1,6 @@
 import { useRef, useEffect } from "react";
 import "./mailchimp-form.scss";
+import PageShell from "../PageShell/PageShell";
 
 // Kit (ConvertKit) newsletter form, loaded as an embedded script
 export default function MailchimpForm() {
@@ -21,8 +22,10 @@ export default function MailchimpForm() {
   }, []);
 
   return (
-    <div className="newsletter-container">
-      <div ref={formRef}></div>
-    </div>
+    <PageShell title="newsletter">
+      <div className="newsletter-container">
+        <div ref={formRef}></div>
+      </div>
+    </PageShell>
   );
 }

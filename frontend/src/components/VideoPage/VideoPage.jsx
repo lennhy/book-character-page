@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import "./video-page.scss";
+import PageShell from "../PageShell/PageShell";
 
 const videos = [
   {
@@ -72,13 +73,12 @@ function VideoCard({ title, description, url, comingSoon, index }) {
 
 export default function VideoPage() {
   return (
-    <main className="work-page">
-      <h1 className="work-page__title">what i do</h1>
+    <PageShell title="what i do">
       <section className="work-page__grid">
         {videos.map((v, i) => (
           <VideoCard key={v.title} index={i} {...v} />
         ))}
       </section>
-    </main>
+    </PageShell>
   );
 }

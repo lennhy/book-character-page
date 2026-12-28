@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import "./service-inquiry-form.scss";
+import PageShell from "../PageShell/PageShell";
 
 /*
   contactform.jsx
@@ -101,7 +102,7 @@ export default function ServiceInquiryForm() {
 
   if (status === "success") {
     return (
-      <main className="postcard-page">
+      <PageShell title="contact" className="postcard-page">
         <div className="postcard postcard--sent">
           <h1 className="postcard__title">message sent</h1>
           <p>thanks for reaching out. i'll get back to you soon.</p>
@@ -109,12 +110,12 @@ export default function ServiceInquiryForm() {
             send another
           </button>
         </div>
-      </main>
+      </PageShell>
     );
   }
 
   return (
-    <main className="postcard-page">
+    <PageShell title="contact" className="postcard-page">
       <form className="postcard" onSubmit={handleSubmit} noValidate>
         <div className="postcard__left">
           <h1 className="postcard__title">let's work together</h1>
@@ -177,6 +178,6 @@ export default function ServiceInquiryForm() {
           </div>
         </div>
       </form>
-    </main>
+    </PageShell>
   );
 }
