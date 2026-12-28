@@ -1,63 +1,60 @@
-import logo from "./logo.svg";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { NavLink } from "react-router-dom";
-import { useEffect, useState } from 'react';
-import "./App.css";
+import { useEffect, useState } from "react";
+import "./App.scss";
 import Footer from "./components/Footer/Footer";
 import Navbar from "./components/Navbar/Navbar";
 import HomeGallery from "./components/HomeGallery/HomeGallery";
-import MobileNavbar from "./components/MobileNavbar/MobileNavbar";
-import BookToMoviesList from "./components/BooksToMoviesList/BooksToMoviesList";
+import MobileMenu from "./components/MobileNavbar/MobileMenu";
 import VideoPage from "./components/VideoPage/VideoPage";
 import IllustrationsPage from "./Pages/IllustrationsPage";
 import MailchimpForm from "./components/MailchimpForm/MailchimpForm";
 import ServiceInquiryForm from "./components/ServiceInquiryForm/ServiceInquiryForm";
 import NovelPage from "./Pages/NovelPage";
 import FilmPage from "./Pages/FilmPage";
-import ComicPage from "./Pages/ComicPage";
+
+const INTRO_KEY = "introSeen";
+
+// the intro only plays on the homepage, once per browser session
+function shouldShowIntro() {
+  try {
+    return window.location.pathname === "/" && !sessionStorage.getItem(INTRO_KEY);
+  } catch {
+    return false;
+  }
+}
 
 function App() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [loadText, setLoadText] = useState("polyverge");
+  const [loading, setLoading] = useState(shouldShowIntro);
 
   useEffect(() => {
+    if (!loading) return;
     const timer = setTimeout(() => {
+      try {
+        sessionStorage.setItem(INTRO_KEY, "1");
+      } catch {}
       setLoading(false);
     }, 2000);
     return () => clearTimeout(timer);
-  }, []);
-
-  const toggleVisibility = () => {
-    setIsMenuOpen(prev => !prev);
-  };
+  }, [loading]);
 
   return (
     <div className="App">
       <BrowserRouter>
-        <div className="loading" style={loading ? {'display': 'block'} : {'display': 'none'}}>
-          <div className="loading__load-ruler"></div>
-          <div className="loading-text">{loadText}</div>
-          <div className="loading__load-ruler--2"></div>
-        </div>
-
-        <div
-          className={`hamburger ${isMenuOpen ? 'is-open' : ''}`}
-          onClick={toggleVisibility}
-        >
-          <span className="hamburger-bar"></span>
-          <span className="hamburger-bar hamburger-bar--vertical"></span>
-        </div>
+        {loading && (
+          <div className="loading">
+            <div className="loading__load-ruler"></div>
+            <div className="loading-text">polyverge</div>
+            <div className="loading__load-ruler--2"></div>
+          </div>
+        )}
 
         <Navbar />
-        <MobileNavbar scale={isMenuOpen ? '100%' : '0'} toggle={toggleVisibility} />
+        <MobileMenu />
 
         <Routes>
           <Route path="/" element={<HomeGallery />}></Route>
           <Route path="/film" element={<FilmPage />}></Route>
           <Route path="/novels" element={<NovelPage />}></Route>
-          <Route path="/comics" element={<ComicPage />}></Route>
-          <Route path="/topbookadaptations" element={<BookToMoviesList />}></Route>
           <Route path="/illustrations" element={<IllustrationsPage />}></Route>
           <Route path="/videopage" element={<VideoPage />}></Route>
           <Route path="/newsletter" element={<MailchimpForm />}></Route>

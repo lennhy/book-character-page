@@ -1,9 +1,6 @@
 @use "./styles/partials/global" as *;
 @use "./styles/partials/variables" as *;
 @use "./styles/partials/mixins" as *;
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Raleway&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap');
-// @import url('./fonts/fonts.css');
 
 
 * {
@@ -89,7 +86,7 @@ body {
   top: 0;
 }
 .loading .loading__load-ruler{
-  animation: loadanimation 6s ease-in-out;
+  animation: loadanimation 2s ease-in-out;
   width: 100px;
   height: 40px;
   position: absolute;
@@ -100,7 +97,7 @@ body {
 }
 
 .loading__load-ruler--2{
-  animation: loadanimation-reverse 6s ease-in-out;
+  animation: loadanimation-reverse 2s ease-in-out;
   width: 100px;
   height: 40px;
   position: absolute;

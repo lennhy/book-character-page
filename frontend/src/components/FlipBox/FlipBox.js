@@ -1,4 +1,4 @@
-import "./flip-box.css";
+import "./flip-box.scss";
 
 export default function FlipBox() {
     return (

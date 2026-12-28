@@ -1,3 +1,5 @@
+@use "../../styles/partials/mixins" as *;
+
 .flip-box {
     background-color: transparent;
     width: 400px;
@@ -39,7 +41,7 @@
     transform: rotateY(180deg);
   }
 
-  @media screen and (max-width: 450px) {
+  @include mobile {
 
   .flip-box{
     width: 80%;

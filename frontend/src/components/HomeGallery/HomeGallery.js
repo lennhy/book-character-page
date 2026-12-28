@@ -1,14 +1,8 @@
-import { NavLink } from "react-router-dom"; // import Link in addition to other Components
-import ImageContent from "../ImageContent/ImageContent.js";
-import "./home-gallery.css";
-import "../../App.css";
+import "./home-gallery.scss";
 
 export default function HomeGallery() {
-  const categories = ["illustrations", "books", "film"];
-  let currentCatSlected = null;
-
   return (
-    <section className="page-comtainer">
+    <section className="page-container">
      <section className="flex-center">
         <div className="text-container">
           {/* <h3>Provocative and visceral content that inspires and entertains through art and storytelling</h3> */}
@@ -34,22 +28,17 @@ export default function HomeGallery() {
                     muted 
                     loop 
                     playsInline
-                    style={{ width: '100%', height: '100%' }} 
-
+                    preload="auto"
+                    poster="/videos/title-poster.jpg"
+                    style={{ width: '100%', height: '100%' }}
                     >
-                    <source src="/videos/title-sequence2.mp4" type="video/mp4" />
+                    <source src="/videos/title-sequence-web.mp4" type="video/mp4" />
                 </video>            
           </div>
         </div>
 
         </div>
         {/* <div className="intro-landing"><div>Provocative and visceral storytelling</div></div> */}
-
-          {/* <section className="home-gallery">
-            {categories.map((cat, i) => (
-                      <ImageContent key={cat} category={cat} index={i} />
-            ))}
-          </section> */}
       </div>
     </section>
   )

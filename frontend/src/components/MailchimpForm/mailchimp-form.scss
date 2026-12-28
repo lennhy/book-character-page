@@ -1,3 +1,5 @@
+@use "../../styles/partials/mixins" as *;
+
 h3.mc__title {
     margin-bottom: 40px;
     color: #fff;
@@ -51,7 +53,7 @@ form.mc__form {
 }
 // ---------------------- | Media | -----------------------
 
-@media screen and (max-width: 450px) {
+@include mobile {
     form.mc__form{
       width: 90%;
       padding: 50px;
