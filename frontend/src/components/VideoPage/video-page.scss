@@ -1,7 +1,7 @@
 @use "../../styles/partials/variables" as *;
 @use "../../styles/partials/mixins" as *;
 
-// work & play: grid of cards on black, white on hover (same spacing as the reference)
+// work & play: grid of cards on black, blue on hover (same spacing as the reference)
 .work-page__grid {
   width: 100%;
   display: grid;
@@ -21,7 +21,7 @@
   &:hover {
     transform: translateY(-6px) rotate(-0.6deg);
     border-color: $accent;
-    box-shadow: 0 10px 40px rgba(255, 255, 255, 0.12);
+    box-shadow: 0 10px 40px rgba(108, 155, 209, 0.25);
   }
 
   &__frame {

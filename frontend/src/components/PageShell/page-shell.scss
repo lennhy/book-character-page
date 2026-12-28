@@ -1,13 +1,13 @@
 @use "../../styles/partials/variables" as *;
 @use "../../styles/partials/mixins" as *;
 
-// mirrors .cube-face: same soft grey glow, title 11vh from the top, same type
+// mirrors .cube-face: same soft blue glow, title 11vh from the top, same type
 .page-shell {
   min-height: 100vh;
   min-height: 100dvh;
   box-sizing: border-box;
   padding: 15vh 24px 8vh;
-  background: radial-gradient(ellipse at 50% 55%, #161616 0%, $dark 60%);
+  background: radial-gradient(ellipse at 50% 55%, #0b1118 0%, $dark 60%);
   color: $light;
   font-family: $font;
   text-align: center;

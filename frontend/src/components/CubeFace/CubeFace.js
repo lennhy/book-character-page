@@ -4,7 +4,6 @@ import data from "./face-cubes.json";
 import { HOLOGRAMS, createHologram } from "./holograms";
 import "./cube-face.scss";
 
-const GLOW = new THREE.Color("#ffffff");
 
 function hasWebGL() {
   try {
@@ -38,7 +37,7 @@ export default function CubeFace() {
     const key = new THREE.DirectionalLight(0xffffff, 2.2);
     key.position.set(-30, 40, 60);
     scene.add(key);
-    const rim = new THREE.PointLight(0xffffff, 1400, 160);
+    const rim = new THREE.PointLight(0x6c9bd1, 1400, 160);
     rim.position.set(30, -10, 30);
     scene.add(rim);
 
@@ -59,7 +58,11 @@ export default function CubeFace() {
     const vel = new Float32Array(count * 3);
     const delay = new Float32Array(count);
     const base = new Float32Array(count); // shade 0..1
-    cubes.forEach(([x, y, z, l], i) => {
+    const tint = new Float32Array(count * 3); // each cube takes its colour from the photo
+    cubes.forEach(([x, y, z, l, cr, cg, cb], i) => {
+      tint[i * 3] = Math.min(1, (cr / 255) * 1.15);
+      tint[i * 3 + 1] = Math.min(1, (cg / 255) * 1.15);
+      tint[i * 3 + 2] = Math.min(1, (cb / 255) * 1.15);
       home[i * 3] = x;
       home[i * 3 + 1] = y;
       home[i * 3 + 2] = z * DEPTH;
@@ -169,11 +172,16 @@ export default function CubeFace() {
       for (let i = 0; i < count; i++) {
         const i3 = i * 3;
         let hx = home[i3], hy = home[i3 + 1], hz = home[i3 + 2];
-        // cubes near the pointer lift toward the camera and glow white
+        // cubes near the pointer slide slightly apart, like a ripple opening under it
         const dx = hx - px, dy = hy - py;
         const d2 = dx * dx + dy * dy;
-        const near = Math.max(0, 1 - d2 / 90);
-        hz += near * 7;
+        const near = Math.max(0, 1 - d2 / 70);
+        if (near > 0) {
+          const len = Math.sqrt(d2) || 1;
+          const push = near * near * 0.6;
+          hx += (dx / len) * push;
+          hy += (dy / len) * push;
+        }
         // slow breathing so the face never looks frozen
         if (!reduceMotion) hz += Math.sin(t * 1.3 + hx * 0.4 + hy * 0.3) * 0.25;
 
@@ -192,15 +200,12 @@ export default function CubeFace() {
 
         dummy.position.set(pos[i3], pos[i3 + 1], pos[i3 + 2]);
         const spin = 1 - settle;
-        dummy.rotation.set(spin * 6 + near * 0.4, spin * 5, 0);
+        dummy.rotation.set(spin * 6, spin * 5, 0);
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);
 
-        // shade from the photo, bright when the pointer is close or holograms are on
-        const g = base[i];
-        color.setRGB(g, g, g);
-        if (near > 0) color.lerp(GLOW, Math.min(1, near * 1.2));
-        else if (hoverRef.current) color.lerp(GLOW, 0.1 + 0.08 * Math.sin(t * 3 + i));
+        // colour comes straight from the photo
+        color.setRGB(tint[i3], tint[i3 + 1], tint[i3 + 2]);
         mesh.setColorAt(i, color);
       }
       first = false;
