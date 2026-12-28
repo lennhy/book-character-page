@@ -216,33 +216,30 @@ export default function CubeFace() {
       mesh.instanceMatrix.needsUpdate = true;
       mesh.instanceColor.needsUpdate = true;
 
-      // holograms: tv screens that fade in on hover and orbit the face like planets round a sun
+      // holograms: tv screens that fade in on hover and bob gently beside the face
       const wide = mount.clientWidth / mount.clientHeight > 1;
-      const k = wide ? 1 : 0.42; // phones: a smaller, tighter solar system
+      const k = wide ? 1 : 0.4;
       holos.forEach((h, idx) => {
         const target = hoverRef.current ? 1 : 0;
-        h.opacity += (target - h.opacity) * Math.min(1, dt * 4);
+        h.opacity += (target - h.opacity) * Math.min(1, dt * 5);
         h.root.visible = h.opacity > 0.01;
         h.materials.forEach((m) => {
           m.uniforms.uOpacity.value = h.opacity;
           if (m.uniforms.uTime) m.uniforms.uTime.value = t;
         });
-        const { r, speed, start } = h.def.orbit;
-        const ang = start + t * speed;
-        // a slightly tilted ellipse: x/z circle with a gentle rise and fall
-        const px = Math.cos(ang) * r * k;
-        const pz = Math.sin(ang) * r * 0.55 * k;
-        const py = faceY + Math.sin(ang) * r * 0.16 * k + (idx - 1) * 3 * k;
-        h.root.position.set(px, py, pz);
-        h.root.scale.setScalar(k * (1 + pz / 160)); // a touch bigger when passing in front
-        h.root.quaternion.copy(camera.quaternion); // always face the viewer
+        const bob = Math.sin(t * 1.5 + idx) * 0.8;
+        // on phones, stack all three smaller under the face
+        const px = wide ? h.def.pos[0] : (idx - 1) * 17;
+        const py = wide ? h.def.pos[1] + bob : -16 + bob;
+        h.root.position.set(px, py, 0);
+        h.root.scale.setScalar(k);
+        h.root.quaternion.copy(camera.quaternion);
         const label = labelRefs.current[idx];
         if (label) {
-          const front = THREE.MathUtils.smoothstep(pz, -12 * k, 8 * k); // fade labels of screens behind the head
-          world.set(px, py - (h.height / 2) * k - 1.2 * k, pz).project(camera);
+          world.set(px, py - (h.height / 2) * k - 1.2, 0).project(camera);
           label.style.transform = `translate(-50%, 0) translate(${((world.x + 1) / 2) * mount.clientWidth}px, ${((1 - world.y) / 2) * mount.clientHeight}px)`;
-          label.style.opacity = String(h.opacity * (0.25 + 0.75 * front));
-          label.style.zIndex = pz > 0 ? 4 : 1;
+          label.style.opacity = String(h.opacity);
+          label.style.zIndex = "";
         }
       });
 

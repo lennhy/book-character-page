@@ -2,7 +2,7 @@ import * as THREE from "three";
 
 // ---------------------------------------------------------------------------
 // each "hologram" is a floating tv screen showing a still from that kind of work.
-// the screens orbit the face like planets around a sun (see CubeFace.js).
+// they sit beside the face and bob gently (see CubeFace.js).
 // ---------------------------------------------------------------------------
 export const HOLOGRAMS = [
   {
@@ -11,8 +11,7 @@ export const HOLOGRAMS = [
     sub: "live action + ai vfx",
     image: "/screens/portal.jpg",
     aspect: 2302 / 1354,
-    // orbit: radius (x), speed (rad/s), starting angle
-    orbit: { r: 34, speed: 0.1, start: 0.2 },
+    pos: [-46, 24, 0],
   },
   {
     id: "films",
@@ -20,7 +19,7 @@ export const HOLOGRAMS = [
     sub: "sci-fi, fantasy, action",
     image: "/screens/film.jpg",
     aspect: 2384 / 1042,
-    orbit: { r: 46, speed: 0.075, start: 2.4 },
+    pos: [46, 28, 0],
   },
   {
     id: "titles",
@@ -28,11 +27,11 @@ export const HOLOGRAMS = [
     sub: "title sequence model",
     image: "/screens/statue.jpg",
     aspect: 2306 / 1326,
-    orbit: { r: 58, speed: 0.058, start: 4.4 },
+    pos: [46, 3, 0],
   },
 ];
 
-export const SCREEN_WIDTH = 22;
+export const SCREEN_WIDTH = 18;
 
 const screenMaterial = (map) =>
   new THREE.ShaderMaterial({
