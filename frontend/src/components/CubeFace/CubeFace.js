@@ -6,6 +6,8 @@ import { HOLOGRAMS, createHologram } from "./holograms";
 import { INTRO_SECONDS, createIntro } from "./intro";
 import "./cube-face.scss";
 
+const REACH = 14; // how far from the pointer cubes break apart, in cubes (the face is 30 wide)
+
 // phones, upright or sideways. keep in sync with the "phone" mixin in _mixins.scss
 const PHONE = "(max-width: 900px), (max-height: 500px) and (pointer: coarse)";
 
@@ -68,6 +70,8 @@ export default function CubeFace({ play = true }) {
     const home = new Float32Array(count * 3); // where each cube belongs
     const pos = new Float32Array(count * 3); // where it is now
     const vel = new Float32Array(count * 3);
+    const loose = new Float32Array(count); // 0 = in place, 1 = fully broken away by the pointer
+    const drift = Float32Array.from({ length: count * 3 }, () => Math.random() * 2 - 1); // each cube's own direction
     const tint = new Float32Array(count * 3); // each cube takes its colour from the photo
     cubes.forEach(([x, y, z, , cr, cg, cb], i) => {
       tint[i * 3] = Math.min(1, (cr / 255) * 1.15);
@@ -277,16 +281,18 @@ export default function CubeFace({ play = true }) {
       for (let i = 0; i < count; i++) {
         const i3 = i * 3;
         let hx = home[i3], hy = home[i3 + 1], hz = home[i3 + 2];
-        // cubes near the pointer slide slightly apart, like a ripple opening under it
+        // cubes near the pointer break apart: they spread out from it, scatter a little
+        // each in their own direction, and float forward off the face
         const dx = hx - px, dy = hy - py;
         const d2 = dx * dx + dy * dy;
-        const near = Math.max(0, 1 - d2 / 70);
-        if (near > 0) {
-          const len = Math.sqrt(d2) || 1;
-          const push = near * near * 0.6;
-          hx += (dx / len) * push;
-          hy += (dy / len) * push;
+        const near = Math.max(0, 1 - d2 / (REACH * REACH));
+        const apart = near * near;
+        if (apart > 0) {
+          hx += (dx * 0.6 + drift[i3] * 1.5) * apart;
+          hy += (dy * 0.6 + drift[i3 + 1] * 1.5) * apart;
+          hz += (5 + drift[i3 + 2] * 5) * apart;
         }
+        loose[i] += (apart - loose[i]) * Math.min(1, dt * 6);
         // slow breathing so the face never looks frozen
         if (!reduceMotion) hz += Math.sin(t * 1.3 + hx * 0.4 + hy * 0.3) * 0.25 * awake;
 
@@ -299,6 +305,7 @@ export default function CubeFace({ play = true }) {
         pos[i3] += vel[i3] * dt; pos[i3 + 1] += vel[i3 + 1] * dt; pos[i3 + 2] += vel[i3 + 2] * dt;
 
         dummy.position.set(pos[i3], pos[i3 + 1], pos[i3 + 2]);
+        dummy.rotation.set(drift[i3 + 1] * loose[i] * 0.9, drift[i3] * loose[i] * 0.9, 0);
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);
 
