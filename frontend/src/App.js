@@ -63,7 +63,7 @@ function App() {
         <MobileMenu />
 
         <Routes>
-          <Route path="/" element={<HomeGallery />}></Route>
+          <Route path="/" element={<HomeGallery play={!loading} />}></Route>
           <Route path="/film" element={<FilmPage />}></Route>
           <Route path="/novels" element={<NovelPage />}></Route>
           <Route path="/illustrations" element={<IllustrationsPage />}></Route>

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import * as THREE from "three";
 import data from "./face-cubes.json";
 import { HOLOGRAMS, createHologram } from "./holograms";
+import { INTRO_SECONDS, createIntro } from "./intro";
 import "./cube-face.scss";
 
 // phones, upright or sideways. keep in sync with the "phone" mixin in _mixins.scss
@@ -18,7 +19,10 @@ function hasWebGL() {
   }
 }
 
-export default function CubeFace() {
+export default function CubeFace({ play = true }) {
+  const playRef = useRef(play);
+  playRef.current = play;
+  const [entering, setEntering] = useState(true); // the 3 second entrance is still playing
   const mountRef = useRef(null);
   const labelRefs = useRef([]);
   const introRef = useRef(null);
@@ -64,31 +68,28 @@ export default function CubeFace() {
     const home = new Float32Array(count * 3); // where each cube belongs
     const pos = new Float32Array(count * 3); // where it is now
     const vel = new Float32Array(count * 3);
-    const delay = new Float32Array(count);
-    const base = new Float32Array(count); // shade 0..1
     const tint = new Float32Array(count * 3); // each cube takes its colour from the photo
-    cubes.forEach(([x, y, z, l, cr, cg, cb], i) => {
+    cubes.forEach(([x, y, z, , cr, cg, cb], i) => {
       tint[i * 3] = Math.min(1, (cr / 255) * 1.15);
       tint[i * 3 + 1] = Math.min(1, (cg / 255) * 1.15);
       tint[i * 3 + 2] = Math.min(1, (cb / 255) * 1.15);
       home[i * 3] = x;
       home[i * 3 + 1] = y;
       home[i * 3 + 2] = z * DEPTH;
-      // start scattered far away; they fly in and form the face
-      const a = Math.random() * Math.PI * 2;
-      const r = 60 + Math.random() * 60;
-      pos[i * 3] = Math.cos(a) * r;
-      pos[i * 3 + 1] = Math.sin(a) * r;
-      pos[i * 3 + 2] = 40 + Math.random() * 120;
-      delay[i] = Math.random() * 1.1 + (reduceMotion ? 0 : (1 - l) * 0.5);
-      base[i] = 0.12 + l * 0.85;
     });
-    if (reduceMotion) pos.set(home);
+    pos.set(home);
 
     let faceY = 0; // set in resize(): on wide screens the face drops so it overlaps the big title
     const faceGroup = new THREE.Group();
     faceGroup.add(mesh);
     scene.add(faceGroup);
+
+    // the entrance has its own cubes; the normal face takes over when it ends
+    let intro = reduceMotion ? null : createIntro(cubes, DEPTH, scene);
+    let introStart = 0;
+    let awake = reduceMotion ? 1 : 0; // eases the idle movement in after the entrance
+    faceGroup.visible = !intro;
+    if (!intro) setEntering(false);
 
     // --------------------------------------------------------- holograms
     const phone = window.matchMedia(PHONE);
@@ -184,6 +185,7 @@ export default function CubeFace() {
     const onUp = (e) => {
       const start = down;
       down = null;
+      if (intro) return; // not until the entrance is done
       if (!start || Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) return;
       if (e.pointerType === "mouse" && !phone.matches) return; // desktop uses hover
       onMove(e);
@@ -212,15 +214,32 @@ export default function CubeFace() {
     const ray = new THREE.Raycaster();
     let raf;
     let tilt = { x: 0, y: 0 };
-    let first = true;
     const canHover = window.matchMedia("(hover: hover)");
     let lastWanted = 0;
     let recede = 0; // phones: 0 = face up front, 1 = face pushed back behind the holograms
 
-    const frame = () => {
+    const frame = (now = performance.now()) => {
       raf = requestAnimationFrame(frame);
+
+      if (intro) {
+        // waits, head back, until the loader is gone. runs on real time, so it takes
+        // 3 seconds on a slow phone too
+        if (playRef.current && !introStart) introStart = now;
+        const at = introStart ? (now - introStart) / 1000 : 0;
+        if (at < INTRO_SECONDS) {
+          intro.update(at, faceY);
+          renderer.render(scene, camera);
+          return;
+        }
+        intro.dispose();
+        intro = null;
+        faceGroup.visible = true;
+        clock.getDelta();
+        setEntering(false);
+      }
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
+      awake += (1 - awake) * Math.min(1, dt * 1.5);
 
       // pointer in face space
       ray.setFromCamera(ndc, camera);
@@ -245,7 +264,7 @@ export default function CubeFace() {
 
       // gentle head turn toward the pointer
       const tx = pointerIn ? ndc.y * -0.18 : 0;
-      const ty = pointerIn ? ndc.x * 0.28 : Math.sin(t * 0.4) * 0.08;
+      const ty = pointerIn ? ndc.x * 0.28 : Math.sin(t * 0.4) * 0.08 * awake;
       tilt.x += (tx - tilt.x) * 0.06;
       tilt.y += (ty - tilt.y) * 0.06;
       faceGroup.rotation.set(tilt.x, tilt.y, 0);
@@ -269,24 +288,17 @@ export default function CubeFace() {
           hy += (dy / len) * push;
         }
         // slow breathing so the face never looks frozen
-        if (!reduceMotion) hz += Math.sin(t * 1.3 + hx * 0.4 + hy * 0.3) * 0.25;
+        if (!reduceMotion) hz += Math.sin(t * 1.3 + hx * 0.4 + hy * 0.3) * 0.25 * awake;
 
-        const settle = Math.max(0, Math.min(1, (t - delay[i]) / 1.4));
-        const k = first ? 0 : 1;
-        // spring toward target once this cube's delay has passed
-        if (settle > 0) {
-          const s = 38 * settle * k + 38 * (1 - k);
-          vel[i3] += (hx - pos[i3]) * s * dt;
-          vel[i3 + 1] += (hy - pos[i3 + 1]) * s * dt;
-          vel[i3 + 2] += (hz - pos[i3 + 2]) * s * dt;
-        }
+        // spring toward target
+        vel[i3] += (hx - pos[i3]) * 38 * dt;
+        vel[i3 + 1] += (hy - pos[i3 + 1]) * 38 * dt;
+        vel[i3 + 2] += (hz - pos[i3 + 2]) * 38 * dt;
         const damp = Math.pow(0.0009, dt);
         vel[i3] *= damp; vel[i3 + 1] *= damp; vel[i3 + 2] *= damp;
         pos[i3] += vel[i3] * dt; pos[i3 + 1] += vel[i3 + 1] * dt; pos[i3 + 2] += vel[i3 + 2] * dt;
 
         dummy.position.set(pos[i3], pos[i3 + 1], pos[i3 + 2]);
-        const spin = 1 - settle;
-        dummy.rotation.set(spin * 6, spin * 5, 0);
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);
 
@@ -294,7 +306,6 @@ export default function CubeFace() {
         color.setRGB(tint[i3], tint[i3 + 1], tint[i3 + 2]);
         mesh.setColorAt(i, color);
       }
-      first = false;
       mesh.instanceMatrix.needsUpdate = true;
       mesh.instanceColor.needsUpdate = true;
 
@@ -353,6 +364,7 @@ export default function CubeFace() {
       el.removeEventListener("pointerdown", onDown);
       el.removeEventListener("pointerup", onUp);
       el.removeEventListener("pointercancel", onCancel);
+      if (intro) intro.dispose();
       renderer.dispose();
       mesh.geometry.dispose();
       mesh.material.dispose();
@@ -395,7 +407,7 @@ export default function CubeFace() {
         <a href="https://www.youtube.com/@Polyverge" target="_blank" rel="noopener noreferrer">watch my films</a>
       </div>
       <p className="cube-face__hint" ref={hintRef}>
-        {!hovered && (
+        {!hovered && !entering && (
           <>
             <span className="cube-face__hint-desktop">hover the face</span>
             <span className="cube-face__hint-phone">click on face</span>
