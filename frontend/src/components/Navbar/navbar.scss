@@ -153,3 +153,20 @@
     &:hover { color: #fff; transform: translateY(-50%); }
   }
 }
+
+// black banner that fades in behind the logo, links and "menu" once the page scrolls
+.navigation::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 90px;
+  z-index: -1;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  @include mobile { height: 60px; }
+}
+.navigation.is-scrolled::before { opacity: 1; }
