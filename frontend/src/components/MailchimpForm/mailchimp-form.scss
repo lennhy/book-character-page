@@ -47,31 +47,21 @@ form.mc__form {
   width: 100%;
 }
 
-// ---------------------------------------------------------------------------
-// the Kit form is injected by their script, so we restyle its own classes to
-// match the contact form: rounded dark card, picture on the left, quiet filled
-// fields, white button that turns red. !important is needed to beat Kit's CSS.
-// ---------------------------------------------------------------------------
+// keep the Kit form (and the image inside it) within the page and the form's own box
 .newsletter-container {
   padding: 0;
   box-sizing: border-box;
-  > div { width: 100%; display: flex; justify-content: center; }
 }
-
-.newsletter-container .formkit-form,
-.newsletter-container .formkit-form * {
+.formkit-form,
+.formkit-form * {
   font-family: 'Bebas Neue', sans-serif !important;
-  box-sizing: border-box;
 }
-
-.newsletter-container .formkit-form {
-  max-width: 100% !important;
+.formkit-form {
   margin: 0 auto !important;
-  border-radius: 22px !important;
+  max-width: 100% !important;
   overflow: hidden;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.06) !important;
+  box-sizing: border-box;
 
-  // Kit's own layout, background and image are left alone; only keep them inside the page
   img,
   picture,
   video {
@@ -84,63 +74,7 @@ form.mc__form {
     min-width: 0;
     max-width: 100%;
   }
-
-  .formkit-header,
-  .formkit-header * {
-    color: #e0232f !important;
-    font-weight: 400 !important;
-    letter-spacing: 0.02em !important;
-    text-transform: uppercase;
-  }
-  .formkit-subheader,
-  .formkit-subheader *,
-  .formkit-guarantee,
-  .formkit-guarantee * {
-    color: #d6d6d9 !important;
-    letter-spacing: 0.06em !important;
-    text-transform: uppercase;
-  }
-  .formkit-guarantee, .formkit-guarantee * { color: #8d8d93 !important; }
-
-  // fields
-  .formkit-input {
-    padding: 12px 16px !important;
-    font-size: 21px !important;
-    letter-spacing: 0.04em;
-    color: #fff !important;
-    background: rgba(255, 255, 255, 0.07) !important;
-    border: 1px solid transparent !important;
-    border-radius: 4px !important;
-    box-shadow: none !important;
-    height: auto !important;
-    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
-    &::placeholder { color: rgba(255, 255, 255, 0.32) !important; }
-    &:focus {
-      outline: none;
-      background: rgba(255, 255, 255, 0.1) !important;
-      border-color: #6c9bd1 !important;
-      box-shadow: 0 0 0 3px rgba(108, 155, 209, 0.18) !important;
-    }
-  }
-
-  // button: white, turns red on hover
-  .formkit-submit {
-    border-radius: 4px !important;
-    background: #fff !important;
-    color: #0b0b0c !important;
-    box-shadow: 0 8px 28px rgba(255, 255, 255, 0.12) !important;
-    transition: background 0.2s, color 0.2s, transform 0.15s, box-shadow 0.2s;
-    > span, > div, > * { background: transparent !important; color: inherit !important; font-size: 24px !important; letter-spacing: 0.1em !important; text-transform: uppercase; }
-    padding: 14px 28px !important;
-    &:hover { background: #e0232f !important; color: #fff !important; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(224, 35, 47, 0.35) !important; }
-    // keep Kit's loading spinner out of the layout so the label sits centred
-    .formkit-spinner { position: absolute !important; height: 0 !important; width: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible; }
-    &::after, &::before { display: none !important; }
-    position: relative;
-  }
-  .formkit-powered-by-convertkit-container { display: none !important; }
 }
-
 // ---------------------- | Media | -----------------------
 
 @include mobile {
