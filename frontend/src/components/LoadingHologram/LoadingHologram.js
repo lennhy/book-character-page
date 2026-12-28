@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { loadModel } from "../CubeFace/loadModel";
 import { makeHologramMaterial } from "../CubeFace/holograms";
 import "./loading-hologram.scss";
 
 // the werewolf statue, shown as a spinning hologram while the site loads
-const MODEL = "/models/hf_20261228_074121_44ec2630-1e1b-4db9-8f68-630726d76a34.glb";
+const MODEL = "/models/titles.glb";
 
 export default function LoadingHologram({ onReady, leaving }) {
   const mountRef = useRef(null);
@@ -35,10 +35,8 @@ export default function LoadingHologram({ onReady, leaving }) {
     bob.add(spin);
     scene.add(bob);
 
-    new GLTFLoader().load(
-      MODEL,
-      (gltf) => {
-        const obj = gltf.scene;
+    loadModel(MODEL)
+      .then((obj) => {
         obj.traverse((o) => {
           if (o.isMesh) o.material = material;
         });
@@ -52,10 +50,8 @@ export default function LoadingHologram({ onReady, leaving }) {
         holder.scale.setScalar(2.6 / Math.max(size.x, size.y, size.z || 1));
         spin.add(holder);
         readyRef.current && readyRef.current();
-      },
-      undefined,
-      () => readyRef.current && readyRef.current() // model failed: don't block the site
-    );
+      })
+      .catch(() => readyRef.current && readyRef.current()); // model failed: don't block the site
 
     const resize = () => {
       const w = mount.clientWidth;
