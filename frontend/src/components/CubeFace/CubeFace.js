@@ -20,6 +20,7 @@ function hasWebGL() {
 export default function CubeFace() {
   const mountRef = useRef(null);
   const labelRefs = useRef([]);
+  const introRef = useRef(null);
   const [supported] = useState(hasWebGL);
   const [hovered, setHovered] = useState(false);
   const hoverRef = useRef(false);
@@ -86,14 +87,49 @@ export default function CubeFace() {
     scene.add(faceGroup);
 
     // --------------------------------------------------------- holograms
-    // not on phones: no avatars there, so the models aren't downloaded either
     const phone = window.matchMedia(PHONE);
-    let holos = [];
-    const syncHolograms = () => {
-      if (!phone.matches && !holos.length) holos = HOLOGRAMS.map((d) => createHologram(d, scene));
+    const holos = HOLOGRAMS.map((d) => createHologram(d, scene));
+
+    // phones: where each hologram floats once the face is tapped. worked out in pixels
+    // from the real label sizes, so the stack fills the free space on any phone.
+    let slots = [];
+    const layoutPhone = () => {
+      const w = mount.clientWidth;
+      const h = mount.clientHeight;
+      const unit = (2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360)) / h; // px -> world
+      const labels = holos.map((_, i) => labelRefs.current[i]?.offsetHeight || 0);
+      const ratios = holos.map((o) => o.ratio);
+      const NAV = 72, UNDER = 10; // below the nav; between a model and its label
+      const slot = (x, top, size, i) => {
+        const height = size * ratios[i];
+        return {
+          x: (x - w / 2) * unit,
+          y: (h / 2 - (top + height / 2)) * unit,
+          scale: (size * unit) / holos[i].def.size,
+          drop: (height / 2 + UNDER) * unit, // centre of the model down to its label
+        };
+      };
+      if (h >= w) {
+        // upright: one on top of the other
+        const GAP = 26;
+        const intro = introRef.current; // fades out while the stack is up, so its space is free
+        const bottom = (intro ? intro.offsetTop + intro.offsetHeight : h * 0.85) - 4;
+        const free = bottom - NAV - labels.reduce((a, b) => a + b, 0) - holos.length * UNDER - (holos.length - 1) * GAP;
+        const size = Math.min(free / ratios.reduce((a, b) => a + b, 0), w * 0.6);
+        const used = size * ratios.reduce((a, b) => a + b, 0) + (bottom - NAV - free);
+        let y = NAV + (bottom - NAV - used) / 2;
+        slots = holos.map((_, i) => {
+          const s = slot(w / 2, y, size, i);
+          y += size * ratios[i] + UNDER + labels[i] + GAP;
+          return s;
+        });
+      } else {
+        // sideways there's no height to stack, so they sit in a row
+        const free = h - NAV - Math.max(...labels) - UNDER - 14;
+        const size = Math.min(free / Math.max(...ratios), (w / holos.length) * 0.8);
+        slots = holos.map((_, i) => slot(((i + 0.5) * w) / holos.length, NAV + (free - size * ratios[i]) / 2, size, i));
+      }
     };
-    syncHolograms();
-    phone.addEventListener("change", syncHolograms);
 
     // ------------------------------------------------------------ sizing
     const resize = () => {
@@ -112,6 +148,7 @@ export default function CubeFace() {
       const distW = halfW / (Math.tan(fov / 2) * camera.aspect);
       camera.position.set(0, 0, Math.max(distH, distW));
       camera.updateProjectionMatrix();
+      layoutPhone();
     };
     resize();
     window.addEventListener("resize", resize);
@@ -129,18 +166,34 @@ export default function CubeFace() {
       pointerIn = false;
       ndc.set(9, 9);
     };
-    // touch (tablets): tap the face to toggle the holograms
-    const onTap = (e) => {
-      if (e.pointerType === "mouse") return;
+    // tap the face to bring the holograms up, tap anywhere to put them away.
+    // decided on release, so a swipe that scrolls the page doesn't count
+    let down = null;
+    const onDown = (e) => {
+      if (e.pointerType !== "mouse") onMove(e);
+      down = { x: e.clientX, y: e.clientY };
+    };
+    const onUp = (e) => {
+      const start = down;
+      down = null;
+      if (!start || Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) return;
+      if (e.pointerType === "mouse" && !phone.matches) return; // desktop uses hover
       onMove(e);
-      if (phone.matches) return;
+      ray.setFromCamera(ndc, camera);
+      const hit = ray.ray.intersectPlane(plane, world);
+      const onFace = hit && (world.x / 18.5) ** 2 + ((world.y - faceY) / 25.5) ** 2 < 1;
+      if (!hoverRef.current && !onFace) return;
+      layoutPhone();
       hoverRef.current = !hoverRef.current;
       setHovered(hoverRef.current);
     };
+    const onCancel = () => (down = null);
     const el = renderer.domElement;
     el.addEventListener("pointermove", onMove);
     el.addEventListener("pointerleave", onLeave);
-    el.addEventListener("pointerdown", onTap);
+    el.addEventListener("pointerdown", onDown);
+    el.addEventListener("pointerup", onUp);
+    el.addEventListener("pointercancel", onCancel);
 
     // -------------------------------------------------------------- loop
     const dummy = new THREE.Object3D();
@@ -151,6 +204,7 @@ export default function CubeFace() {
     let raf;
     let tilt = { x: 0, y: 0 };
     let first = true;
+    let recede = 0; // phones: 0 = face up front, 1 = face pushed back behind the holograms
 
     const frame = () => {
       raf = requestAnimationFrame(frame);
@@ -163,16 +217,18 @@ export default function CubeFace() {
       const px = hit ? world.x : 999;
       const py = hit ? world.y - faceY : 999;
 
-      // over the face => holograms on (mouse). generous ellipse so they don't flicker
-      if (pointerIn && !("ontouchstart" in window)) {
-        const inside = (px / 20) ** 2 + (py / 27) ** 2 < 1;
-        const keep = hoverRef.current && (px / 62) ** 2 + (py / 52) ** 2 < 1;
+      // holograms show only while the mouse is on the face. once on, the edge is a
+      // touch wider so they don't flicker right at the outline
+      const usesHover = !phone.matches && !("ontouchstart" in window);
+      if (pointerIn && usesHover) {
+        const inside = (px / 17) ** 2 + (py / 24) ** 2 < 1;
+        const keep = hoverRef.current && (px / 18.5) ** 2 + (py / 25.5) ** 2 < 1;
         const next = inside || keep;
         if (next !== hoverRef.current) {
           hoverRef.current = next;
           setHovered(next);
         }
-      } else if (!pointerIn && hoverRef.current && !("ontouchstart" in window)) {
+      } else if (!pointerIn && hoverRef.current && usesHover) {
         hoverRef.current = false;
         setHovered(false);
       }
@@ -183,6 +239,11 @@ export default function CubeFace() {
       tilt.x += (tx - tilt.x) * 0.06;
       tilt.y += (ty - tilt.y) * 0.06;
       faceGroup.rotation.set(tilt.x, tilt.y, 0);
+
+      // phones: the face eases back in space and dims while the holograms are up
+      recede += ((hoverRef.current && phone.matches ? 1 : 0) - recede) * Math.min(1, dt * 5);
+      faceGroup.position.z = -45 * recede;
+      mesh.material.color.setScalar(1 - 0.78 * recede);
 
       for (let i = 0; i < count; i++) {
         const i3 = i * 3;
@@ -230,15 +291,23 @@ export default function CubeFace() {
       // holograms: 3d models that fade in on hover, spin slowly and bob
       const wide = mount.clientWidth / mount.clientHeight > 1;
       holos.forEach((h, idx) => {
-        const target = hoverRef.current && !phone.matches ? 1 : 0;
+        const target = hoverRef.current ? 1 : 0;
         h.opacity += (target - h.opacity) * Math.min(1, dt * 5);
         h.root.visible = h.opacity > 0.01;
         h.material.uniforms.uOpacity.value = h.opacity;
         h.material.uniforms.uTime.value = t;
         h.spin.rotation.y = t * 0.7 + idx * 2;
         h.root.position.y = h.def.pos[1] + Math.sin(t * 1.5 + idx) * 0.8;
-        // on phones, stack all three smaller under the face
-        if (!wide) {
+        let drop = h.def.size * (wide ? 0.62 : 0.32);
+        const slot = phone.matches && slots[idx];
+        if (slot) {
+          // phones: floating in front of the face, drifting forward as they appear
+          h.root.position.x = slot.x;
+          h.root.position.y = slot.y + Math.sin(t * 1.5 + idx) * 0.4;
+          h.root.scale.setScalar(slot.scale * (0.8 + 0.2 * h.opacity));
+          drop = slot.drop;
+        } else if (!wide) {
+          // upright tablets: all three smaller under the face
           h.root.position.x = (idx - 1) * 17;
           h.root.position.y = -16 + Math.sin(t * 1.5 + idx) * 0.8;
           h.root.scale.setScalar(0.4);
@@ -248,7 +317,7 @@ export default function CubeFace() {
         }
         const label = labelRefs.current[idx];
         if (label) {
-          world.set(h.root.position.x, h.root.position.y - h.def.size * (wide ? 0.62 : 0.32), 0).project(camera);
+          world.set(h.root.position.x, h.root.position.y - drop, 0).project(camera);
           label.style.transform = `translate(-50%, 0) translate(${((world.x + 1) / 2) * mount.clientWidth}px, ${((1 - world.y) / 2) * mount.clientHeight}px)`;
           label.style.opacity = String(h.opacity);
           label.style.zIndex = "";
@@ -262,10 +331,11 @@ export default function CubeFace() {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
-      phone.removeEventListener("change", syncHolograms);
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerleave", onLeave);
-      el.removeEventListener("pointerdown", onTap);
+      el.removeEventListener("pointerdown", onDown);
+      el.removeEventListener("pointerup", onUp);
+      el.removeEventListener("pointercancel", onCancel);
       renderer.dispose();
       mesh.geometry.dispose();
       mesh.material.dispose();
@@ -292,7 +362,7 @@ export default function CubeFace() {
         </div>
       ))}
       <h1 className="cube-face__title" aria-label="polyverge">polyverge</h1>
-      <div className="cube-face__intro">
+      <div className="cube-face__intro" ref={introRef}>
         <p>provocative and visceral storytelling.</p>
         <a href="https://www.youtube.com/@Polyverge" target="_blank" rel="noopener noreferrer">watch my films</a>
       </div>
