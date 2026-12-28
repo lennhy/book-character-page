@@ -11,7 +11,6 @@ import MailchimpForm from "./components/MailchimpForm/MailchimpForm";
 import ServiceInquiryForm from "./components/ServiceInquiryForm/ServiceInquiryForm";
 import NovelPage from "./Pages/NovelPage";
 import FilmPage from "./Pages/FilmPage";
-import SkillsPage from "./Pages/SkillsPage";
 
 const INTRO_KEY = "introSeen";
 
@@ -55,7 +54,6 @@ function App() {
         <Routes>
           <Route path="/" element={<HomeGallery />}></Route>
           <Route path="/film" element={<FilmPage />}></Route>
-          <Route path="/skills" element={<SkillsPage />}></Route>
           <Route path="/novels" element={<NovelPage />}></Route>
           <Route path="/illustrations" element={<IllustrationsPage />}></Route>
           <Route path="/videopage" element={<VideoPage />}></Route>

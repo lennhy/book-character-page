@@ -9,7 +9,6 @@ const Navbar = () => {
       <>
       {/* <NavLink className="nav-links" to="/clients">CLient Work</NavLink> */}
       <NavLink className="nav-links" to="/videopage">What I Do</NavLink>
-      <NavLink className="nav-links" to="/skills">Skills</NavLink>
       <a
         className="nav-links"
         href="https://www.youtube.com/@Polyverge"
