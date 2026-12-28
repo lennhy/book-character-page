@@ -21,6 +21,7 @@ export default function CubeFace() {
   const mountRef = useRef(null);
   const labelRefs = useRef([]);
   const introRef = useRef(null);
+  const hintRef = useRef(null);
   const [supported] = useState(hasWebGL);
   const [hovered, setHovered] = useState(false);
   const hoverRef = useRef(false);
@@ -148,6 +149,10 @@ export default function CubeFace() {
       const distW = halfW / (Math.tan(fov / 2) * camera.aspect);
       camera.position.set(0, 0, Math.max(distH, distW));
       camera.updateProjectionMatrix();
+      // phones: tells the css where the top of the head is, so the hint sits just above it
+      const headTop = faceY + Math.max(...cubes.map((c) => c[1]));
+      const viewH = 2 * camera.position.z * Math.tan(fov / 2);
+      hintRef.current?.style.setProperty("--head-top", `${(0.5 - headTop / viewH) * h}px`);
       layoutPhone();
     };
     resize();
@@ -366,7 +371,14 @@ export default function CubeFace() {
         <p>provocative and visceral storytelling.</p>
         <a href="https://www.youtube.com/@Polyverge" target="_blank" rel="noopener noreferrer">watch my films</a>
       </div>
-      <p className="cube-face__hint">{hovered ? "" : "hover the face"}</p>
+      <p className="cube-face__hint" ref={hintRef}>
+        {!hovered && (
+          <>
+            <span className="cube-face__hint-desktop">hover the face</span>
+            <span className="cube-face__hint-phone">click on face</span>
+          </>
+        )}
+      </p>
     </div>
   );
 }
