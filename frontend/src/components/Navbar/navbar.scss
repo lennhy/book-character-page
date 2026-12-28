@@ -92,10 +92,7 @@
   }
   .navigation .right {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 7px;
-    padding-top: 10px;
   }
   .navigation img {
     margin: 0 28px 0 0;
@@ -110,20 +107,29 @@
   white-space: nowrap;
   margin: 0 4px;
 }
-.nav-cta-headline {
-  margin: 0;
-  font-family: $font;
-  font-size: clamp(16px, 1.5vw, 20px);
-  line-height: 1;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+// button text: "start your video campaign" slides up and "let's work together" takes
+// its place on hover. both sit in the same spot, so the button never changes size
+.cta-swap {
+  display: grid;
+  overflow: hidden;
+  text-align: center;
   white-space: nowrap;
-  color: #fff;
+  > span {
+    grid-area: 1 / 1;
+    transition: transform 0.35s ease, opacity 0.25s ease;
+  }
+  > span:last-child { transform: translateY(100%); opacity: 0; }
+}
+a:hover > .cta-swap,
+a:focus-visible > .cta-swap,
+a:active > .cta-swap {
+  > span:first-child { transform: translateY(-100%); opacity: 0; }
+  > span:last-child { transform: none; opacity: 1; }
 }
 .navigation a.nav-links.nav-cta {
   border: 0;
   border-radius: 4px;
-  padding: 9px clamp(16px, 1.9vw, 30px);
+  padding: 12px clamp(16px, 1.9vw, 30px);
   background: linear-gradient(to right, rgba(108, 155, 209, 0.35) 50%, #ff1e2d 50%);
   background-size: 210% 100%;
   background-position: left bottom;
