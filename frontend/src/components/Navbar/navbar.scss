@@ -24,7 +24,7 @@
     // border: 2px solid #fff;
     background: #ff3232;
     /* Old browsers */
-    background: linear-gradient(to right, transparent 50%, #ff1e2d 50%);
+    background: linear-gradient(to right, transparent 50%, #ffffff 50%);
     background-size: 210% 100%;
     background-position:left bottom;
     transition:all .5s ease;
@@ -37,7 +37,7 @@
     transform: skew(-5deg);
     padding: 10px;
     background-position:right bottom;
-    color:#fff;
+    color:#0F0F0F;
 }
 
 .navigation img {
@@ -110,6 +110,8 @@
   border: 0;
   border-radius: 4px;
   padding: 12px 30px;
-  background: #ff1e2d;
-  &:hover { background: #ff1e2d; filter: brightness(1.15); }
+  background: linear-gradient(to right, rgba(108, 155, 209, 0.35) 50%, #ffffff 50%);
+  background-size: 210% 100%;
+  background-position: left bottom;
+  backdrop-filter: blur(6px);
 }
