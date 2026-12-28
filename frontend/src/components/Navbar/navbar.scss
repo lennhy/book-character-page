@@ -137,7 +137,7 @@ a:active > .cta-swap { @include swapped; }
   a:hover > .cta-swap { @include swapped; }
 }
 .navigation a.nav-links.nav-cta {
-  @include cta($accent-text, $accent-text-light);
+  @include cta($accent-text, $accent-text-dark);
   padding: 12px clamp(16px, 1.9vw, 30px);
   backdrop-filter: blur(6px);
 }

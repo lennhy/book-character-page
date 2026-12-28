@@ -1,14 +1,15 @@
 import * as THREE from "three";
 import data from "./face-scream.json";
 
-// the entrance: cubes fly in from all around and build the head, tilted back (you see the underside of the chin
-// and the nose), swings forward, faces you, slowly parts its mouth, and closes it. all of it moves on bezier curves.
+// the entrance: cubes fly in from all around and build the head, tilted back with its mouth open (you see the
+// underside of the chin and the nose). it swings forward to face you, and the mouth slowly closes as it settles.
+// all of it moves on bezier curves.
 //
 // face-scream.json holds the same cube face in 8 steps from mouth closed to slightly open:
 // brightness, visibility and real head depth for every cell of a 30 x 52 grid.
 // it ends in exactly the pose of the resting face, which is built from the same cubes
 // (buildHead), so the swap can't be seen.
-export const INTRO_SECONDS = 6.5;
+export const INTRO_SECONDS = 5;
 
 const { cols: COLS, rows: ROWS, levels: LEVELS, ramp: RAMP } = data;
 const CELLS = COLS * ROWS;
@@ -37,25 +38,24 @@ const move = (from, to, ...points) => {
   const ease = bezier(...points);
   return (t) => ease((t - from) / (to - from));
 };
-const SWING = move(1.4, 4.3, 0.45, 0, 0.3, 1); // head comes down, in one continuous arc
-const OPEN = move(3.5, 5.1, 0.45, 0, 0.4, 1); // the jaw starts before the head has landed
-const CLOSE = move(5.1, 6.34, 0.45, 0, 0.35, 1);
-const SETTLE = move(5.0, 6.4, 0.45, 0, 0.35, 1); // the chin light fades out
-const LIGHT = move(2.0, 4.0, 0.4, 0, 0.4, 1);
+const SWING = move(1.15, 3.95, 0.45, 0, 0.3, 1); // head comes down, in one continuous arc
+const CLOSE = move(2.9, 4.8, 0.45, 0, 0.35, 1); // the mouth is open from the start, and shuts as the head settles
+const SETTLE = move(3.6, 4.9, 0.45, 0, 0.35, 1); // the chin light fades out
+const LIGHT = move(1.6, 3.6, 0.4, 0, 0.4, 1);
 const LAG = 0.1; // the chin trails the forehead by this many seconds, so the head flexes a little
 
-const mouthAt = (t) => OPEN(t) * (1 - CLOSE(t));
+const mouthAt = (t) => 1 - CLOSE(t);
 
 // the cubes gathering: each one sets off at its own moment and glides into place
-const FLIGHT = 1.15;
-const SPREAD = 0.6; // so the last cube lands at 1.75s, just after the head starts to move
+const FLIGHT = 1.05;
+const SPREAD = 0.5; // so the last cube lands at 1.55s, just after the head starts to move
 const glide = bezier(0.2, 0.25, 0.12, 1);
 
 // the pose of the head t seconds in, as pitch, yaw and roll in degrees
 function pose(t, euler) {
   const s = SWING(t);
   const arc = Math.sin(Math.PI * s); // 0 at both ends, 1 half way: the turn to the side
-  const throwBack = mouthAt(t - 0.05); // opening the mouth lifts the head very slightly
+  const throwBack = mouthAt(t - 0.05); // the open mouth lifts the head very slightly
   euler.set((-66 * (1 - s) - 2.5 * throwBack) * DEG, (-7 * (1 - s) - 15 * arc) * DEG, (3 * (1 - s) + 5 * arc) * DEG);
 }
 
