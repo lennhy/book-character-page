@@ -11,6 +11,24 @@
     @content;
   }
 }
+// the site's one button style: blue at rest, sweeps to red on hover, and stays red
+// (.active) while the page it leads to is open
+@mixin cta {
+  color: #fff;
+  background: linear-gradient(to right, rgba($accent, 0.35) 50%, $accent-text 50%);
+  background-size: 210% 100%;
+  background-position: left bottom;
+  border: 0;
+  border-radius: 4px;
+  transition: all 0.5s ease;
+  &:hover,
+  &:focus-visible,
+  &:active,
+  &.active {
+    color: #fff;
+    background-position: right bottom;
+  }
+}
 @mixin center-element {
   display: flex;
   justify-content: center;
