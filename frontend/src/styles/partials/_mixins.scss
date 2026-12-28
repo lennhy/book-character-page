@@ -5,6 +5,12 @@
     @content;
   }
 }
+// phones, upright or sideways. keep in sync with PHONE in CubeFace.js
+@mixin phone {
+  @media (max-width: $mobile-breakpoint), (max-height: 500px) and (pointer: coarse) {
+    @content;
+  }
+}
 @mixin center-element {
   display: flex;
   justify-content: center;

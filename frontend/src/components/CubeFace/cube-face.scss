@@ -61,6 +61,16 @@
       transition: color 0.2s, border-color 0.2s;
       &:hover { color: $accent-text; border-color: $accent-text; }
     }
+    @include phone {
+      p { margin: 0; }
+      a { display: none; }
+    }
+    // upright phones: centred under the face (sideways it would cover the face)
+    @media (max-width: $mobile-breakpoint) and (orientation: portrait) {
+      left: 0;
+      right: 0;
+      text-align: center;
+    }
   }
 
   &__hint {
@@ -75,6 +85,7 @@
     pointer-events: none;
     margin: 0;
     animation: hint-pulse 2s ease-in-out infinite;
+    @include phone { display: none; }
   }
 
   &__label {
@@ -105,11 +116,7 @@
       letter-spacing: 0.3em;
       color: $accent-text;
     }
-    @include mobile {
-      width: 30vw;
-      strong { font-size: 11px; }
-      span { font-size: 9px; letter-spacing: 0.15em; }
-    }
+    @include phone { display: none; }
   }
 
   &--fallback {
