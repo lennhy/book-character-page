@@ -51,9 +51,23 @@ function getYouTubeId(url) {
   return match ? match[1] : null;
 }
 
-function VideoCard({ title, description, url, index, about, onActive }) {
+function VideoCard({ title, description, url, index, about, comingSoon, onActive }) {
   const [playing, setPlaying] = useState(false);
-  const id = getYouTubeId(url);
+  const id = comingSoon ? null : getYouTubeId(url);
+
+  if (comingSoon) {
+    return (
+      <article className="work-card" style={{ "--i": index }}>
+        <div className="work-card__button work-card__button--soon">
+          <span className="work-card__shade" />
+          <span className="work-card__text">
+            <strong>{title}</strong>
+            <span>coming soon</span>
+          </span>
+        </div>
+      </article>
+    );
+  }
   if (!id) return null;
 
   return (
@@ -107,50 +121,8 @@ function VideoCard({ title, description, url, index, about, onActive }) {
   );
 }
 
-// the original smaller card: 16:9 thumbnail on top, title and text below
-function SmallCard({ title, blurb, url, comingSoon, index, onActive }) {
-  const [playing, setPlaying] = useState(false);
-  const id = comingSoon ? null : getYouTubeId(url);
-
-  return (
-    <article
-      className="small-card"
-      style={{ "--i": index }}
-      onMouseEnter={onActive}
-      onFocus={onActive}
-    >
-      <div className="small-card__frame">
-        {comingSoon ? (
-          <div className="small-card__soon">coming soon</div>
-        ) : !id ? (
-          <div className="small-card__soon">invalid youtube link</div>
-        ) : playing ? (
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
-            title={title}
-            frameBorder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-          />
-        ) : (
-          <button onClick={() => setPlaying(true)} aria-label={`play ${title}`}>
-            <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" />
-            <span className="small-card__play">
-              <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
-                <path d="M8 5v14l11-7z" />
-              </svg>
-            </span>
-          </button>
-        )}
-      </div>
-      <h2>{title}</h2>
-      <p>{blurb}</p>
-    </article>
-  );
-}
-
 export default function VideoPage() {
-  // ?layout=large shows the big image cards, the default is the original small cards
+  // same card design in two sizes: default small, ?layout=large for the big version
   const [params] = useSearchParams();
   const large = params.get("layout") === "large";
 
@@ -162,18 +134,14 @@ export default function VideoPage() {
   return (
     <PageShell title="what i do" className={large ? "work-page--large" : "work-page--small"}>
       <section className="work-page__grid">
-        {large
-          ? ready.map((v, i) => (
-              <VideoCard key={v.title} index={i} {...v} onActive={() => setActive(i)} />
-            ))
-          : videos.map((v, i) => (
-              <SmallCard
-                key={v.title}
-                index={i}
-                {...v}
-                onActive={() => !v.comingSoon && setActive(ready.indexOf(v))}
-              />
-            ))}
+        {(large ? ready : videos).map((v, i) => (
+          <VideoCard
+            key={v.title}
+            index={i}
+            {...v}
+            onActive={() => !v.comingSoon && setActive(ready.indexOf(v))}
+          />
+        ))}
       </section>
 
       <section className="work-detail" aria-live="polite">
