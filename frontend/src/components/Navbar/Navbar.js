@@ -26,13 +26,12 @@ const Navbar = () => {
     <>
       <nav className="navigation">
         <div className="left">
-        <NavLink id="logo" to="/"> <img src={logo} className="" alt="logo"/> </NavLink>
-        </div>
-        <div className="right">
+          <NavLink id="logo" to="/"> <img src={logo} className="" alt="logo"/> </NavLink>
           {addSubNav()}
           <NavLink className="nav-links" to="/newsletter">Newsletter</NavLink>
+        </div>
+        <div className="right">
           <NavLink className="nav-links nav-cta" to="/serviceinquiry">Contact</NavLink>
-
         </div>
       </nav>
     </>

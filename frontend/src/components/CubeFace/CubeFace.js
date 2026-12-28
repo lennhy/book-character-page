@@ -45,7 +45,7 @@ export default function CubeFace() {
     const cubes = data.cubes;
     const count = cubes.length;
     const mesh = new THREE.InstancedMesh(
-      new THREE.BoxGeometry(0.88, 0.88, 0.88),
+      new THREE.BoxGeometry(0.95, 0.95, 0.95),
       new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.25 }),
       count
     );
@@ -77,6 +77,7 @@ export default function CubeFace() {
     });
     if (reduceMotion) pos.set(home);
 
+    let faceY = 0; // set in resize(): on wide screens the face drops so it overlaps the big title
     const faceGroup = new THREE.Group();
     faceGroup.add(mesh);
     scene.add(faceGroup);
@@ -91,7 +92,10 @@ export default function CubeFace() {
       renderer.setSize(w, h);
       camera.aspect = w / h;
       // fit the face (and the holograms beside it) into view on any screen
-      const halfH = 50;
+      const wideScreen = w / h > 1;
+      const halfH = wideScreen ? 40 : 50;
+      faceY = wideScreen ? -2 : 6;
+      faceGroup.position.y = faceY;
       const halfW = w / h > 1 ? 60 : 27; // phones: face only, holograms stack
       const fov = (camera.fov * Math.PI) / 180;
       const distH = halfH / Math.tan(fov / 2);
@@ -146,7 +150,7 @@ export default function CubeFace() {
       ray.setFromCamera(ndc, camera);
       const hit = ray.ray.intersectPlane(plane, world);
       const px = hit ? world.x : 999;
-      const py = hit ? world.y : 999;
+      const py = hit ? world.y - faceY : 999;
 
       // over the face => holograms on (mouse). generous ellipse so they don't flicker
       if (pointerIn && !("ontouchstart" in window)) {
@@ -225,7 +229,7 @@ export default function CubeFace() {
         // on phones, stack all three smaller under the face
         if (!wide) {
           h.root.position.x = (idx - 1) * 17;
-          h.root.position.y = -32 + Math.sin(t * 1.5 + idx) * 0.8;
+          h.root.position.y = -16 + Math.sin(t * 1.5 + idx) * 0.8;
           h.root.scale.setScalar(0.4);
         } else {
           h.root.position.x = h.def.pos[0];
@@ -274,7 +278,11 @@ export default function CubeFace() {
           <span>{h.sub}</span>
         </div>
       ))}
-      <h1 className="cube-face__title">polyverge</h1>
+      <h1 className="cube-face__title" aria-label="polyverge">polyverge</h1>
+      <div className="cube-face__intro">
+        <p>provocative and visceral storytelling.</p>
+        <a href="https://www.youtube.com/@Polyverge" target="_blank" rel="noopener noreferrer">watch the films</a>
+      </div>
       <p className="cube-face__hint">{hovered ? "" : "hover the face"}</p>
     </div>
   );

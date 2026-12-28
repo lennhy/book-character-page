@@ -20,30 +20,55 @@
     }
   }
 
+  // the brand name, as big as it gets, sitting behind the face (the canvas is transparent)
   &__title {
     position: absolute;
     left: 0;
     right: 0;
-    top: 11vh;
+    bottom: -0.04em;
+    z-index: 1;
+    margin: 0;
     text-align: center;
     font-family: $font;
-    font-weight: 300;
-    font-size: clamp(22px, 3.4vw, 44px);
-    letter-spacing: 0.5em;
+    font-weight: 400;
+    font-size: 28vw;
+    line-height: 0.82;
+    letter-spacing: 0;
     text-transform: uppercase;
+    white-space: nowrap;
     color: $light;
     pointer-events: none;
-    margin: 0;
-    padding-left: 0.5em;
+    user-select: none;
+  }
+  &__stage { z-index: 2; }
+
+  &__intro {
+    position: absolute;
+    z-index: 3;
+    left: 4vw;
+    bottom: calc(28vw * 0.82 + 3vh);
+    color: $light;
+    font-family: $font;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    p { margin: 0 0 8px; font-size: clamp(18px, 1.6vw, 26px); }
+    a {
+      color: $light;
+      font-size: clamp(24px, 2.4vw, 38px);
+      text-decoration: none;
+      border-bottom: 2px solid $light;
+      padding-bottom: 2px;
+      transition: color 0.2s, border-color 0.2s;
+      &:hover { color: $accent; border-color: $accent; }
+    }
   }
 
   &__hint {
     position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(11vh + 70px);
-    text-align: center;
-    font-size: 12px;
+    z-index: 3;
+    right: 4vw;
+    bottom: calc(28vw * 0.82 + 3vh);
+    font-size: 16px;
     letter-spacing: 0.3em;
     text-transform: uppercase;
     color: $accent;
@@ -53,6 +78,7 @@
   }
 
   &__label {
+    z-index: 3;
     position: absolute;
     top: 0;
     left: 0;
