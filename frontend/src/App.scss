@@ -11,7 +11,8 @@ body {
   background-color: $dark;
   // font-family: 'formula-bold-regular', sans-serif;
   font-family: $font;
-  font-weight: 700;
+  font-weight: 400;
+  font-synthesis: none; // bebas neue has one weight; stops browsers faking a bold in random spots
 }
 .App {
   text-align: center;

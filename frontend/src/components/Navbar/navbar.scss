@@ -107,6 +107,11 @@
   white-space: nowrap;
   margin: 0 4px;
 }
+// the page you're on keeps its hover look, same as the button does
+.navigation .left a.nav-links.active {
+  background-position: right bottom;
+  color: #0f0f0f;
+}
 // button text: "start your video campaign" slides up and "let's work together" takes
 // its place on hover. both sit in the same spot, so the button never changes size
 .cta-swap {
@@ -129,19 +134,9 @@ a:active > .cta-swap {
   > span:last-child { transform: none; opacity: 1; }
 }
 .navigation a.nav-links.nav-cta {
-  border: 0;
-  border-radius: 4px;
+  @include cta;
   padding: 12px clamp(16px, 1.9vw, 30px);
-  background: linear-gradient(to right, rgba(108, 155, 209, 0.35) 50%, #ff1e2d 50%);
-  background-size: 210% 100%;
-  background-position: left bottom;
   backdrop-filter: blur(6px);
-
-  // hover: the background sweeps to red and the text turns white
-  &:hover {
-    background-position: right bottom;
-    color: #fff;
-  }
 }
 
 // "home", shown in place of the logo on every page but the landing page.
