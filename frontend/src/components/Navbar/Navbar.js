@@ -1,9 +1,20 @@
+import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import "./navbar.scss";
 import logo from '../../assets/polyverge-logo.png';
 
 const Navbar = () => {
-  const onLanding = useLocation().pathname === "/";
+  const { pathname } = useLocation();
+  const onLanding = pathname === "/";
+
+  // black banner behind the nav once the page has scrolled under it
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const check = () => setScrolled(window.scrollY > 8);
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, [pathname]);
   const addSubNav = () =>{
     // if (location.pathname !== '/'){
     return(
@@ -25,7 +36,7 @@ const Navbar = () => {
   }
   return (
     <>
-      <nav className="navigation">
+      <nav className={`navigation ${scrolled ? "is-scrolled" : ""}`}>
         <div className="left">
           {/* the logo shows on the landing page; everywhere else it's a clear way back */}
           {onLanding ? (
