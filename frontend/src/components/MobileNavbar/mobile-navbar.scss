@@ -9,16 +9,47 @@
 
 .hamburger {
   position: fixed;
-  right: 15px;
-  top: 15px;
+  right: 5px;
+  top: 6px;
   display: none;
+  align-items: center;
+  justify-content: flex-end;
   z-index: 60;
-  width: 26px;
-  height: 26px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px;
+  box-sizing: border-box;
   cursor: pointer;
-  transition: transform 0.35s ease;
+  user-select: none;
   -webkit-tap-highlight-color: transparent;
   &:focus-visible { outline: 2px solid $accent; outline-offset: 6px; }
+}
+
+// the word "menu" shrinks away while the x spins in where it was, and back again
+.hamburger-word {
+  font-family: $font;
+  font-size: 28px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  transform-origin: right center;
+  transition: opacity 0.2s ease, transform 0.35s ease;
+}
+.hamburger-x {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin-top: -13px;
+  opacity: 0;
+  transform: rotate(-45deg) scale(0.3);
+  transition: opacity 0.2s ease, transform 0.35s ease;
+}
+.hamburger.is-open {
+  .hamburger-word { opacity: 0; transform: scale(0.3); }
+  .hamburger-x { opacity: 1; transform: rotate(45deg) scale(1); }
 }
 
 .hamburger-bar {
@@ -32,7 +63,6 @@
   transform: translateY(-50%);
 }
 .hamburger-bar--vertical { transform: translateY(-50%) rotate(90deg); }
-.hamburger.is-open { transform: rotate(45deg); }
 
 @include mobile {
   .hamburger { display: flex; }
@@ -100,6 +130,22 @@
     transition: opacity 0.4s ease, transform 0.4s ease, color 0.2s, padding-left 0.2s;
     @for $i from 1 through 5 {
       &:nth-child(#{$i}) { transition-delay: #{0.12 + $i * 0.05}s, #{0.12 + $i * 0.05}s, 0s, 0s; }
+    }
+  }
+
+  .mobile-navigation__cta {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    p {
+      margin: 0;
+      text-align: center;
+      font-family: $font;
+      font-size: 26px;
+      line-height: 1;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #fff;
     }
   }
 

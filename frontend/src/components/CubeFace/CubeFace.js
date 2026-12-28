@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import * as THREE from "three";
 import data from "./face-cubes.json";
 import { HOLOGRAMS, createHologram } from "./holograms";
@@ -25,6 +26,8 @@ export default function CubeFace() {
   const [supported] = useState(hasWebGL);
   const [hovered, setHovered] = useState(false);
   const hoverRef = useRef(false);
+  const onHoloRef = useRef(false); // mouse is over one of the hologram links
+  const openedAt = useRef(0);
 
   useEffect(() => {
     if (!supported) return;
@@ -190,6 +193,7 @@ export default function CubeFace() {
       if (!hoverRef.current && !onFace) return;
       layoutPhone();
       hoverRef.current = !hoverRef.current;
+      if (hoverRef.current) openedAt.current = Date.now();
       setHovered(hoverRef.current);
     };
     const onCancel = () => (down = null);
@@ -209,6 +213,8 @@ export default function CubeFace() {
     let raf;
     let tilt = { x: 0, y: 0 };
     let first = true;
+    const canHover = window.matchMedia("(hover: hover)");
+    let lastWanted = 0;
     let recede = 0; // phones: 0 = face up front, 1 = face pushed back behind the holograms
 
     const frame = () => {
@@ -224,18 +230,17 @@ export default function CubeFace() {
 
       // holograms show only while the mouse is on the face. once on, the edge is a
       // touch wider so they don't flicker right at the outline
-      const usesHover = !phone.matches && !("ontouchstart" in window);
-      if (pointerIn && usesHover) {
-        const inside = (px / 17) ** 2 + (py / 24) ** 2 < 1;
-        const keep = hoverRef.current && (px / 18.5) ** 2 + (py / 25.5) ** 2 < 1;
-        const next = inside || keep;
+      // they also stay while the mouse is on a hologram, with a short grace period so
+      // it can cross the gap between the face and a hologram to click it
+      if (!phone.matches && canHover.matches) {
+        const inside = pointerIn && (px / 17) ** 2 + (py / 24) ** 2 < 1;
+        const keep = hoverRef.current && (onHoloRef.current || (pointerIn && (px / 18.5) ** 2 + (py / 25.5) ** 2 < 1));
+        if (inside || keep) lastWanted = t;
+        const next = inside || keep || (hoverRef.current && t - lastWanted < 0.45);
         if (next !== hoverRef.current) {
           hoverRef.current = next;
           setHovered(next);
         }
-      } else if (!pointerIn && hoverRef.current && usesHover) {
-        hoverRef.current = false;
-        setHovered(false);
       }
 
       // gentle head turn toward the pointer
@@ -325,7 +330,13 @@ export default function CubeFace() {
           world.set(h.root.position.x, h.root.position.y - drop, 0).project(camera);
           label.style.transform = `translate(-50%, 0) translate(${((world.x + 1) / 2) * mount.clientWidth}px, ${((1 - world.y) / 2) * mount.clientHeight}px)`;
           label.style.opacity = String(h.opacity);
-          label.style.zIndex = "";
+          // the link's clickable area reaches up over the model
+          const viewH = 2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360);
+          const hit = `${Math.round(((2 * drop) / viewH) * mount.clientHeight)}px`;
+          if (label.dataset.hit !== hit) {
+            label.dataset.hit = hit;
+            label.style.setProperty("--hit", hit);
+          }
         }
       });
 
@@ -361,10 +372,21 @@ export default function CubeFace() {
     <div className={`cube-face ${hovered ? "is-hovered" : ""}`}>
       <div className="cube-face__stage" ref={mountRef} />
       {HOLOGRAMS.map((h, i) => (
-        <div key={h.id} className="cube-face__label" ref={(el) => (labelRefs.current[i] = el)}>
+        <Link
+          key={h.id}
+          to={`/videopage?video=${h.id}`}
+          className="cube-face__label"
+          ref={(el) => (labelRefs.current[i] = el)}
+          tabIndex={hovered ? 0 : -1}
+          draggable={false}
+          onPointerEnter={() => (onHoloRef.current = true)}
+          onPointerLeave={() => (onHoloRef.current = false)}
+          // the tap that opens the stack must not also press the hologram under the finger
+          onClick={(e) => Date.now() - openedAt.current < 400 && e.preventDefault()}
+        >
           <strong>{h.title}</strong>
           <span>{h.sub}</span>
-        </div>
+        </Link>
       ))}
       <h1 className="cube-face__title" aria-label="polyverge">polyverge</h1>
       <div className="cube-face__intro" ref={introRef}>

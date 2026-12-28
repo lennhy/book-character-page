@@ -98,6 +98,7 @@ function titlePlaceholder(mat) {
   return g;
 }
 
+// each id matches a video id in VideoPage.jsx: clicking the hologram opens that video
 export const HOLOGRAMS = [
   {
     id: "vfx",

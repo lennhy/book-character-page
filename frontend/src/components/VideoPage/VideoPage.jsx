@@ -1,10 +1,12 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import "./video-page.scss";
 import PageShell from "../PageShell/PageShell";
 
+// id: what the landing page holograms link to (/videopage?video=id)
 const videos = [
   {
+    id: "titles",
     title: "AI 3D Title Sequences",
     description: "Title sequence for Werewolf In New York.",
     blurb: "Title Sequence for Werewolf In New York Series.",
@@ -15,6 +17,7 @@ const videos = [
     ],
   },
   {
+    id: "vfx",
     title: "Live Action Footage with AI VFX Composite",
     description: "Episode 2 of Werewolf In New York.",
     blurb: "Episode 2 Of Werewolf In New York.",
@@ -25,6 +28,7 @@ const videos = [
     ],
   },
   {
+    id: "films",
     title: "Short Live Action Films",
     description: "Sci-fi, fantasy and action shorts.",
     blurb: "An extraordinary being must guide a young man to finish his art, because the fate of the world may depend on it.",
@@ -35,6 +39,7 @@ const videos = [
     ],
   },
   {
+    id: "ads",
     title: "Cinematic Commercial Ads",
     description: "Brand and product films. Coming soon.",
     blurb: "Brand and product films. Coming soon.",
@@ -51,8 +56,15 @@ function getYouTubeId(url) {
   return match ? match[1] : null;
 }
 
-function VideoCard({ title, description, url, index, about, comingSoon, onActive }) {
-  const [playing, setPlaying] = useState(false);
+function VideoCard({ title, description, url, index, about, comingSoon, onActive, open }) {
+  const [playing, setPlaying] = useState(open);
+  const cardRef = useRef(null);
+
+  // opened from a hologram: bring this card into view (it is already playing)
+  useEffect(() => {
+    if (open) cardRef.current?.scrollIntoView({ block: "center" });
+  }, [open]);
+
   const id = comingSoon ? null : getYouTubeId(url);
 
   if (comingSoon) {
@@ -72,9 +84,12 @@ function VideoCard({ title, description, url, index, about, comingSoon, onActive
 
   return (
     <article
+      ref={cardRef}
       className={`work-card ${playing ? "is-playing" : ""}`}
       style={{ "--i": index }}
-      onMouseEnter={onActive}
+      // only when the mouse really moves: arriving from a hologram click can leave it
+      // resting over a different card, which must not switch the description
+      onMouseMove={(e) => (e.movementX || e.movementY) && onActive()}
       onFocus={onActive}
     >
       {playing ? (
@@ -128,7 +143,8 @@ export default function VideoPage() {
 
   // videos without a link yet (coming soon) have no description panel
   const ready = videos.filter((v) => !v.comingSoon);
-  const [active, setActive] = useState(0);
+  const opened = params.get("video");
+  const [active, setActive] = useState(() => Math.max(0, ready.findIndex((v) => v.id === opened)));
   const current = ready[active];
 
   return (
@@ -139,6 +155,7 @@ export default function VideoPage() {
             key={v.title}
             index={i}
             {...v}
+            open={v.id === opened}
             onActive={() => !v.comingSoon && setActive(ready.indexOf(v))}
           />
         ))}

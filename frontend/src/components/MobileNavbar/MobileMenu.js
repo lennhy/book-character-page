@@ -40,8 +40,11 @@ export default function MobileMenu() {
         aria-expanded={isMenuOpen}
         onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), toggle())}
       >
-        <span className="hamburger-bar"></span>
-        <span className="hamburger-bar hamburger-bar--vertical"></span>
+        <span className="hamburger-word">menu</span>
+        <span className="hamburger-x">
+          <span className="hamburger-bar"></span>
+          <span className="hamburger-bar hamburger-bar--vertical"></span>
+        </span>
       </div>
       <MobileNavbar open={isMenuOpen} toggle={toggle} />
     </>
