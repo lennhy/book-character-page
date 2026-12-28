@@ -120,6 +120,8 @@
   }
   > span:last-child { transform: translateY(100%); opacity: 0; }
 }
+// .active: also stays on "let's work together" the whole time the contact page is open
+a.active > .cta-swap,
 a:hover > .cta-swap,
 a:focus-visible > .cta-swap,
 a:active > .cta-swap {
