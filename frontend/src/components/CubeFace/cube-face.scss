@@ -116,7 +116,31 @@
       letter-spacing: 0.3em;
       color: $accent-text;
     }
-    @include phone { display: none; }
+    @include phone {
+      width: min(300px, 31vw);
+      text-wrap: balance;
+      text-shadow: 0 0 12px $dark, 0 0 4px $dark;
+      strong { font-size: 20px; line-height: 1.1; }
+      span { font-size: 15px; letter-spacing: 0.2em; }
+    }
+    @media (max-width: $mobile-breakpoint) and (orientation: portrait) {
+      width: min(340px, 88vw);
+      strong { font-size: 24px; }
+      @media (max-height: 700px) {
+        strong { font-size: 19px; }
+        span { font-size: 13px; margin-top: 2px; }
+      }
+    }
+  }
+
+  // sideways phones: the holograms sit over the big title, so it steps back too
+  &__title, &__intro { transition: opacity 0.4s; }
+  &.is-hovered &__intro {
+    @media (max-width: $mobile-breakpoint) and (orientation: portrait) { opacity: 0; }
+  }
+  &.is-hovered &__title,
+  &.is-hovered &__intro {
+    @media (max-height: 500px) and (orientation: landscape) { opacity: 0.08; }
   }
 
   &--fallback {

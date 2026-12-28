@@ -150,11 +150,17 @@ export function createHologram(def, scene) {
   const spin = new THREE.Group();
   root.add(spin);
 
+  const holo = { def, root, spin, material, opacity: 0, ratio: 1 };
+
   const place = (obj) => {
     obj.traverse((o) => {
       if (o.isMesh) o.material = material;
     });
-    spin.add(fit(obj, def.size));
+    const fitted = fit(obj, def.size);
+    // how tall it really is next to the box it was fitted into (measured before it's
+    // added to the scene, so the current on-screen scale doesn't skew it)
+    holo.ratio = new THREE.Box3().setFromObject(fitted).getSize(new THREE.Vector3()).y / def.size;
+    spin.add(fitted);
   };
   place(def.placeholder(material));
 
@@ -169,5 +175,5 @@ export function createHologram(def, scene) {
   );
 
   scene.add(root);
-  return { def, root, spin, material, opacity: 0 };
+  return holo;
 }
