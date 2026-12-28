@@ -1,7 +1,7 @@
 @use "../../styles/partials/variables" as *;
 @use "../../styles/partials/mixins" as *;
 
-// what i do: three big image cards, title bottom-left, play icon bottom-right
+// what i do: the video boxes, then a description panel
 .work-page--small .work-page__grid,
 .work-page--small .work-detail {
   max-width: 1200px;
@@ -26,66 +26,79 @@
   }
 }
 
+// framed box: colour thumbnail on top, title and line under it, play icon bottom-right.
+// the whole box is the play button
 .work-card {
-  position: relative;
+  display: flex;
+  flex-direction: column;
   animation: card-in 0.6s both;
   animation-delay: calc(var(--i) * 0.1s);
 
-  iframe {
+  &__button { all: unset; cursor: pointer; }
+
+  &__box {
+    position: relative;
+    display: flex; // a plain button centres its content; this keeps every thumbnail at the top
+    flex-direction: column;
+    justify-content: flex-start;
+    flex: 1;
+    box-sizing: border-box;
     width: 100%;
-    aspect-ratio: 1 / 1.1;
-    border: 0;
-    display: block;
+    padding: 16px 16px 22px;
+    background: #111;
+    border: 1px solid #222;
   }
 
-  &__button {
-    all: unset;
+  &__frame {
+    flex: none;
     display: block;
     position: relative;
-    width: 100%;
-    aspect-ratio: 1 / 1.1;
-    background: #111;
-    cursor: pointer;
+    aspect-ratio: 16 / 9;
+    background: #000;
     overflow: hidden;
-
-    img {
+    img,
+    iframe {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 0.6s ease;
+      border: 0;
+      display: block;
     }
-    &:hover img,
-    &:focus-visible img { transform: scale(1.05); }
-    &:focus-visible { outline: 2px solid $accent-text; outline-offset: -4px; }
+    img { transition: transform 0.6s ease; }
   }
+  &__button:hover &__frame img,
+  &__button:focus-visible &__frame img { transform: scale(1.05); }
+  &__button:focus-visible { outline: 2px solid $accent-text; outline-offset: -4px; }
 
-  &__shade {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0) 55%);
+  &__box--soon &__frame {
+    @include center-element;
+    font-family: $font;
+    font-size: 18px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: $accent-text;
   }
 
   &__text {
-    position: absolute;
-    left: 6%;
-    right: 20%;
-    bottom: 6%;
+    display: block;
+    margin-top: 16px;
     color: $light;
     font-family: $font;
-    letter-spacing: 0.04em;
     text-transform: uppercase;
-    strong { display: block; font-weight: 400; font-size: clamp(28px, 2.6vw, 40px); line-height: 1; }
-    span { display: block; margin-top: 8px; font-size: clamp(18px, 1.4vw, 22px); opacity: 0.8; }
+    strong { display: block; font-weight: 400; font-size: 26px; line-height: 1.1; letter-spacing: 0.03em; }
+    span { display: block; margin-top: 8px; font-size: 17px; line-height: 1.35; letter-spacing: 0.04em; color: $grey; }
   }
+  // keeps the words clear of the play icon
+  &__box:not(&__box--soon) &__text span { padding-right: 54px; min-height: 38px; }
 
   &__icon {
     position: absolute;
-    right: 6%;
-    bottom: 6%;
-    width: 44px;
-    height: 44px;
+    right: 16px;
+    bottom: 16px;
+    width: 38px;
+    height: 38px;
     border: 2px solid $light;
     border-radius: 50%;
     color: $light;
@@ -163,25 +176,4 @@
 @keyframes card-in {
   from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: none; }
-}
-
-// ---- small size of the image card (same design, original small footprint) ----
-.work-page--small {
-  .work-card__button,
-  .work-card iframe {
-    aspect-ratio: 1 / 1.2;
-  }
-  .work-card__text {
-    right: 22%;
-    strong { font-size: 26px; }
-    span { font-size: 17px; margin-top: 6px; }
-  }
-  .work-card__icon { width: 38px; height: 38px; }
-  .work-card__button--soon {
-    background: #111;
-    border: 1px solid #222;
-    cursor: default;
-    .work-card__shade { background: linear-gradient(to top, rgba(108, 155, 209, 0.12), rgba(0, 0, 0, 0) 60%); }
-    .work-card__text span { color: $accent-text; letter-spacing: 0.25em; }
-  }
 }

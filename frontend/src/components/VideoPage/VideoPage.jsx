@@ -56,7 +56,7 @@ function getYouTubeId(url) {
   return match ? match[1] : null;
 }
 
-function VideoCard({ title, description, url, index, about, comingSoon, onActive, open }) {
+function VideoCard({ title, blurb, url, index, about, comingSoon, onActive, open }) {
   const [playing, setPlaying] = useState(open);
   const cardRef = useRef(null);
 
@@ -67,15 +67,19 @@ function VideoCard({ title, description, url, index, about, comingSoon, onActive
 
   const id = comingSoon ? null : getYouTubeId(url);
 
+  const text = (
+    <span className="work-card__text">
+      <strong>{title}</strong>
+      <span>{blurb}</span>
+    </span>
+  );
+
   if (comingSoon) {
     return (
       <article className="work-card" style={{ "--i": index }}>
-        <div className="work-card__button work-card__button--soon">
-          <span className="work-card__shade" />
-          <span className="work-card__text">
-            <strong>{title}</strong>
-            <span>coming soon</span>
-          </span>
+        <div className="work-card__box work-card__box--soon">
+          <span className="work-card__frame">coming soon</span>
+          {text}
         </div>
       </article>
     );
@@ -93,32 +97,35 @@ function VideoCard({ title, description, url, index, about, comingSoon, onActive
       onFocus={onActive}
     >
       {playing ? (
-        <iframe
-          src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
-          title={title}
-          frameBorder="0"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowFullScreen
-        />
-      ) : (
-        <button className="work-card__button" onClick={() => setPlaying(true)} aria-label={`play ${title}`}>
-          <img
-            src={`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`}
-            alt=""
-            loading="lazy"
-            // not every video has a max-res thumbnail, fall back to the standard one
-            onError={(e) => {
-              if (!e.currentTarget.dataset.fallback) {
-                e.currentTarget.dataset.fallback = "1";
-                e.currentTarget.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-              }
-            }}
-          />
-          <span className="work-card__shade" />
-          <span className="work-card__text">
-            <strong>{title}</strong>
-            <span>{description}</span>
+        <div className="work-card__box">
+          <span className="work-card__frame">
+            <iframe
+              src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
+              title={title}
+              frameBorder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+            />
           </span>
+          {text}
+        </div>
+      ) : (
+        <button className="work-card__box work-card__button" onClick={() => setPlaying(true)} aria-label={`play ${title}`}>
+          <span className="work-card__frame">
+            <img
+              src={`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`}
+              alt=""
+              loading="lazy"
+              // not every video has a max-res thumbnail, fall back to the standard one
+              onError={(e) => {
+                if (!e.currentTarget.dataset.fallback) {
+                  e.currentTarget.dataset.fallback = "1";
+                  e.currentTarget.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+                }
+              }}
+            />
+          </span>
+          {text}
           <span className="work-card__icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
               <path d="M8 5v14l11-7z" />
