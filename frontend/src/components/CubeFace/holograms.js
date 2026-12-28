@@ -105,7 +105,7 @@ export const HOLOGRAMS = [
     sub: "live action + ai vfx",
     file: "/models/hf_20261228_074124_9ba410e6-a821-4e93-9077-5c823858e6e5.glb",
     placeholder: werewolfPlaceholder,
-    pos: [-46, 24, 0],
+    pos: [-29, 19, 0],
     size: 14,
   },
   {
@@ -114,7 +114,7 @@ export const HOLOGRAMS = [
     sub: "sci-fi, fantasy, action",
     file: "/models/hf_20261228_074127_228b9c0c-6bc8-4449-9edb-1d10edc91a30.glb",
     placeholder: charactersPlaceholder,
-    pos: [46, 28, 0],
+    pos: [29, 25, 0],
     size: 14,
   },
   {
@@ -123,7 +123,7 @@ export const HOLOGRAMS = [
     sub: "werewolf statue",
     file: "/models/hf_20261228_074121_44ec2630-1e1b-4db9-8f68-630726d76a34.glb",
     placeholder: titlePlaceholder,
-    pos: [46, 3, 0],
+    pos: [29, 5, 0],
     size: 12,
   },
 ];
