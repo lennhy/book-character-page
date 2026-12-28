@@ -102,7 +102,7 @@ export const HOLOGRAMS = [
   {
     id: "vfx",
     title: "Live Action Footage with AI VFX Composite",
-    sub: "werewolf render",
+    sub: "live action + ai vfx",
     file: "/models/hf_20261228_074124_9ba410e6-a821-4e93-9077-5c823858e6e5.glb",
     placeholder: werewolfPlaceholder,
     pos: [-46, 24, 0],
@@ -111,7 +111,7 @@ export const HOLOGRAMS = [
   {
     id: "films",
     title: "Short Live Action Films",
-    sub: "characters",
+    sub: "sci-fi, fantasy, action",
     file: "/models/hf_20261228_074127_228b9c0c-6bc8-4449-9edb-1d10edc91a30.glb",
     placeholder: charactersPlaceholder,
     pos: [46, 28, 0],
@@ -120,7 +120,7 @@ export const HOLOGRAMS = [
   {
     id: "titles",
     title: "AI 3D Title Sequences",
-    sub: "title sequence model",
+    sub: "werewolf statue",
     file: "/models/hf_20261228_074121_44ec2630-1e1b-4db9-8f68-630726d76a34.glb",
     placeholder: titlePlaceholder,
     pos: [46, 3, 0],
