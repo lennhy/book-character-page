@@ -93,10 +93,10 @@ export default function CubeFace() {
       camera.aspect = w / h;
       // fit the face (and the holograms beside it) into view on any screen
       const wideScreen = w / h > 1;
-      const halfH = wideScreen ? 23.5 : 24; // the face is ~44 tall: it fills the screen top to bottom
-      faceY = 0;
+      const halfH = wideScreen ? 40 : 50;
+      faceY = wideScreen ? -2 : 6;
       faceGroup.position.y = faceY;
-      const halfW = w / h > 1 ? 38 : 16; // desktop: holograms sit beside the face; phones: face fills the width
+      const halfW = w / h > 1 ? 60 : 27; // room for the orbiting screens
       const fov = (camera.fov * Math.PI) / 180;
       const distH = halfH / Math.tan(fov / 2);
       const distW = halfW / (Math.tan(fov / 2) * camera.aspect);
@@ -216,30 +216,33 @@ export default function CubeFace() {
       mesh.instanceMatrix.needsUpdate = true;
       mesh.instanceColor.needsUpdate = true;
 
-      // holograms: fade in/out, spin, flicker, and keep their labels pinned
+      // holograms: tv screens that fade in on hover and orbit the face like planets round a sun
       const wide = mount.clientWidth / mount.clientHeight > 1;
+      const k = wide ? 1 : 0.42; // phones: a smaller, tighter solar system
       holos.forEach((h, idx) => {
         const target = hoverRef.current ? 1 : 0;
-        h.opacity += (target - h.opacity) * Math.min(1, dt * 5);
+        h.opacity += (target - h.opacity) * Math.min(1, dt * 4);
         h.root.visible = h.opacity > 0.01;
-        h.material.uniforms.uOpacity.value = h.opacity;
-        h.material.uniforms.uTime.value = t;
-        h.spin.rotation.y = t * 0.7 + idx * 2;
-        h.root.position.y = h.def.pos[1] + Math.sin(t * 1.5 + idx) * 0.8;
-        // on phones, stack all three smaller under the face
-        if (!wide) {
-          h.root.position.x = (idx - 1) * 10;
-          h.root.position.y = -3 + Math.sin(t * 1.5 + idx) * 0.8;
-          h.root.scale.setScalar(0.3);
-        } else {
-          h.root.position.x = h.def.pos[0];
-          h.root.scale.setScalar(1);
-        }
+        h.materials.forEach((m) => {
+          m.uniforms.uOpacity.value = h.opacity;
+          if (m.uniforms.uTime) m.uniforms.uTime.value = t;
+        });
+        const { r, speed, start } = h.def.orbit;
+        const ang = start + t * speed;
+        // a slightly tilted ellipse: x/z circle with a gentle rise and fall
+        const px = Math.cos(ang) * r * k;
+        const pz = Math.sin(ang) * r * 0.55 * k;
+        const py = faceY + Math.sin(ang) * r * 0.16 * k + (idx - 1) * 3 * k;
+        h.root.position.set(px, py, pz);
+        h.root.scale.setScalar(k * (1 + pz / 160)); // a touch bigger when passing in front
+        h.root.quaternion.copy(camera.quaternion); // always face the viewer
         const label = labelRefs.current[idx];
         if (label) {
-          world.set(h.root.position.x, h.root.position.y - h.def.size * (wide ? 0.62 : 0.32), 0).project(camera);
+          const front = THREE.MathUtils.smoothstep(pz, -12 * k, 8 * k); // fade labels of screens behind the head
+          world.set(px, py - (h.height / 2) * k - 1.2 * k, pz).project(camera);
           label.style.transform = `translate(-50%, 0) translate(${((world.x + 1) / 2) * mount.clientWidth}px, ${((1 - world.y) / 2) * mount.clientHeight}px)`;
-          label.style.opacity = String(h.opacity);
+          label.style.opacity = String(h.opacity * (0.25 + 0.75 * front));
+          label.style.zIndex = pz > 0 ? 4 : 1;
         }
       });
 
@@ -256,7 +259,7 @@ export default function CubeFace() {
       renderer.dispose();
       mesh.geometry.dispose();
       mesh.material.dispose();
-      holos.forEach((h) => h.material.dispose());
+      holos.forEach((h) => h.dispose());
       mount.removeChild(renderer.domElement);
     };
   }, [supported]);
