@@ -1,14 +1,14 @@
 import * as THREE from "three";
 import data from "./face-scream.json";
 
-// the 5 second entrance: the head starts tilted back (you see the underside of the chin
-// and the nose), swings forward, faces you, screams, and closes its mouth. all of it moves on bezier curves.
+// the entrance: cubes fly in from all around and build the head, tilted back (you see the underside of the chin
+// and the nose), swings forward, faces you, slowly parts its mouth, and closes it. all of it moves on bezier curves.
 //
-// face-scream.json holds the same cube face in 8 steps from mouth closed to wide open:
+// face-scream.json holds the same cube face in 8 steps from mouth closed to slightly open:
 // brightness, visibility and real head depth for every cell of a 30 x 52 grid.
 // the head is only this deep during the entrance. at the end it eases into the exact
 // resting face, so swapping to the normal cubes can't be seen.
-export const INTRO_SECONDS = 5;
+export const INTRO_SECONDS = 6.5;
 
 const { cols: COLS, rows: ROWS, levels: LEVELS, ramp: RAMP } = data;
 const CELLS = COLS * ROWS;
@@ -37,21 +37,26 @@ const move = (from, to, ...points) => {
   const ease = bezier(...points);
   return (t) => ease((t - from) / (to - from));
 };
-const SWING = move(0.15, 3.0, 0.45, 0, 0.3, 1); // head comes down, in one continuous arc
-const OPEN = move(2.3, 3.45, 0.45, 0, 0.25, 1); // the jaw starts before the head has landed
-const CLOSE = move(3.7, 4.82, 0.45, 0, 0.3, 1);
-const SETTLE = move(3.7, 4.88, 0.45, 0, 0.35, 1); // full head depth back to the resting face
-const LIGHT = move(0.7, 2.7, 0.4, 0, 0.4, 1);
+const SWING = move(1.4, 4.3, 0.45, 0, 0.3, 1); // head comes down, in one continuous arc
+const OPEN = move(3.5, 5.1, 0.45, 0, 0.4, 1); // the jaw starts before the head has landed
+const CLOSE = move(5.1, 6.34, 0.45, 0, 0.35, 1);
+const SETTLE = move(5.0, 6.4, 0.45, 0, 0.35, 1); // full head depth back to the resting face
+const LIGHT = move(2.0, 4.0, 0.4, 0, 0.4, 1);
 const LAG = 0.1; // the chin trails the forehead by this many seconds, so the head flexes a little
 
 const mouthAt = (t) => OPEN(t) * (1 - CLOSE(t));
+
+// the cubes gathering: each one sets off at its own moment and glides into place
+const FLIGHT = 1.15;
+const SPREAD = 0.6; // so the last cube lands at 1.75s, just after the head starts to move
+const glide = bezier(0.2, 0.25, 0.12, 1);
 
 // the pose of the head t seconds in, as pitch, yaw and roll in degrees
 function pose(t, euler) {
   const s = SWING(t);
   const arc = Math.sin(Math.PI * s); // 0 at both ends, 1 half way: the turn to the side
-  const throwBack = mouthAt(t - 0.05); // the scream pushes the head back a little
-  euler.set((-66 * (1 - s) - 7 * throwBack) * DEG, (-7 * (1 - s) - 15 * arc) * DEG, (3 * (1 - s) + 5 * arc) * DEG);
+  const throwBack = mouthAt(t - 0.05); // opening the mouth lifts the head very slightly
+  euler.set((-66 * (1 - s) - 2.5 * throwBack) * DEG, (-7 * (1 - s) - 15 * arc) * DEG, (3 * (1 - s) + 5 * arc) * DEG);
 }
 
 // cubes: the resting face, [x, y, z, brightness, r, g, b]. restDepth: how deep its z is drawn
@@ -90,6 +95,13 @@ export function createIntro(cubes, restDepth, scene) {
     for (let k = 0; k <= behind; k++) parts.push([c, k]);
   }
 
+  // where every cube starts: scattered in a wide ring, some of them behind the viewer
+  const from = parts.map(([, k]) => {
+    const a = Math.random() * Math.PI * 2;
+    const r = 60 + Math.random() * 60;
+    return { a, r, z: 40 + Math.random() * 120, wait: Math.random() * SPREAD, flies: k % 3 === 0 };
+  });
+
   const count = parts.length;
   const mesh = new THREE.InstancedMesh(
     new THREE.BoxGeometry(0.95, 0.95, 0.95),
@@ -110,6 +122,7 @@ export function createIntro(cubes, restDepth, scene) {
   const size = new THREE.Vector3();
   const color = new THREE.Color();
   const flat = new THREE.Quaternion();
+  const turn = new THREE.Quaternion();
 
   const setRamp = (l) => {
     const p = Math.min(RAMP.length - 1.001, (l / 200) * 16);
@@ -126,7 +139,6 @@ export function createIntro(cubes, restDepth, scene) {
     // matte while it swings through the light, back to the resting shine by the end
     mesh.material.roughness = 0.45 + 0.4 * solid;
     mesh.material.metalness = 0.25 - 0.2 * solid;
-    const grow = Math.min(1, 0.25 + t * 3); // cubes swell to full size as it begins
     for (let r = 0; r < ROWS; r++) {
       pose(t - (LAG * r) / (ROWS - 1), euler);
       quat.setFromEuler(euler);
@@ -137,19 +149,35 @@ export function createIntro(cubes, restDepth, scene) {
     const n0 = Math.min(LEVELS - 2, Math.floor(m));
     const f = m - n0;
     const mix = (arr, c) => arr[n0 * CELLS + c] * (1 - f) + arr[(n0 + 1) * CELLS + c] * f;
-    const toRest = Math.max(0, 1 - m); // colours meet the resting face exactly as the mouth shuts
+    const toRest = Math.max(0, 1 - mouth * 3); // colours meet the resting face exactly as the mouth shuts
 
     for (let i = 0; i < parts.length; i++) {
       const [c, k] = parts[i];
       const a = Math.max(0, Math.min(1, (mix(alpha, c) / 255 - 0.4) / 0.6)); // no lingering crumbs at the edges
-      const s = a * grow * (k ? Math.min(1, solid * 3) * Math.max(0, a * 2 - 1) : 1);
+      const s = a * (k ? Math.min(1, solid * 3) * Math.max(0, a * 2 - 1) : 1);
       const z = (mix(depth, c) / 10 - k) * solid + restZ[c] * (1 - solid);
       // the cubes behind curve inward, so the jaw and skull are rounded, not a box
       const x = (c % COLS) - 14.5;
       const y = 21.5 - Math.floor(c / COLS);
       const curve = Math.min(1, k / 20) ** 1.7 * solid;
       vec.set(x * (1 - 0.3 * curve), y * (1 - 0.34 * curve) - PIVOT, z);
-      local.compose(vec, flat, size.setScalar(k ? s * 1.07 : s)).premultiply(rows[Math.floor(c / COLS)]);
+      const home = rows[Math.floor(c / COLS)];
+      const start = from[i];
+      const e = t > FLIGHT + SPREAD ? 1 : glide((t - start.wait) / FLIGHT);
+      if (e === 1) {
+        local.compose(vec, flat, size.setScalar(k ? s * 1.07 : s)).premultiply(home);
+      } else {
+        // on its way: spirals in towards its place on the head, tumbling as it goes
+        vec.applyMatrix4(home);
+        const away = 1 - e;
+        const angle = start.a + away * 0.9;
+        vec.x += (Math.cos(angle) * start.r - vec.x) * away;
+        vec.y += (Math.sin(angle) * start.r - vec.y) * away;
+        vec.z += (start.z - vec.z) * away;
+        turn.setFromEuler(euler.set(away * 6, away * 5, 0)).multiply(quat);
+        // the hidden cubes behind the surface don't fly, they fill in at the end
+        local.compose(vec, turn, size.setScalar(start.flies ? s : s * Math.max(0, e * 4 - 3)));
+      }
       mesh.setMatrixAt(i, local);
 
       const l = mix(light, c);

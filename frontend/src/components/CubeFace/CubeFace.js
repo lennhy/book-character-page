@@ -22,7 +22,7 @@ function hasWebGL() {
 export default function CubeFace({ play = true }) {
   const playRef = useRef(play);
   playRef.current = play;
-  const [entering, setEntering] = useState(true); // the 5 second entrance is still playing
+  const [entering, setEntering] = useState(true); // the entrance is still playing
   const mountRef = useRef(null);
   const labelRefs = useRef([]);
   const introRef = useRef(null);
@@ -223,7 +223,7 @@ export default function CubeFace({ play = true }) {
 
       if (intro) {
         // waits, head back, until the loader is gone. runs on real time, so it takes
-        // 5 seconds on a slow phone too
+        // the same time on a slow phone too
         if (playRef.current && !introStart) introStart = now;
         const at = introStart ? (now - introStart) / 1000 : 0;
         if (at < INTRO_SECONDS) {
