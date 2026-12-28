@@ -26,7 +26,7 @@
     right: 0;
     top: 11vh;
     text-align: center;
-    font-family: "Oswald", sans-serif;
+    font-family: $font;
     font-weight: 300;
     font-size: clamp(22px, 3.4vw, 44px);
     letter-spacing: 0.5em;
@@ -60,7 +60,7 @@
     pointer-events: none;
     text-align: center;
     width: min(260px, 40vw);
-    font-family: "Oswald", sans-serif;
+    font-family: $font;
     text-transform: uppercase;
     color: $light;
     will-change: transform, opacity;
@@ -68,14 +68,14 @@
     strong {
       display: block;
       font-weight: 400;
-      font-size: 15px;
+      font-size: 22px;
       letter-spacing: 0.08em;
       line-height: 1.25;
     }
     span {
       display: block;
       margin-top: 4px;
-      font-size: 11px;
+      font-size: 16px;
       letter-spacing: 0.3em;
       color: $accent;
     }
@@ -89,7 +89,7 @@
   &--fallback {
     @include center-element;
     h1 {
-      font-family: "Oswald", sans-serif;
+      font-family: $font;
       font-weight: 300;
       letter-spacing: 0.5em;
       color: $light;

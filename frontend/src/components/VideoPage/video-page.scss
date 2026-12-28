@@ -8,7 +8,7 @@
   box-sizing: border-box;
   background: $dark;
   color: $light;
-  font-family: "Oswald", sans-serif;
+  font-family: $font;
   text-align: left;
 
   &__title {
@@ -75,17 +75,18 @@
   h2 {
     margin-top: 16px;
     font-weight: 400;
-    font-size: 22px;
+    font-size: 28px;
     text-transform: uppercase;
     letter-spacing: 0.02em;
     line-height: 1.15;
   }
   p {
     margin-top: 8px;
-    font-family: "Inter", sans-serif;
+    font-family: $font;
     font-weight: 300;
-    font-size: 14px;
-    line-height: 1.5;
+    font-size: 19px;
+    line-height: 1.3;
+    letter-spacing: 0.03em;
     color: $grey;
   }
 }

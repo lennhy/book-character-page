@@ -53,6 +53,10 @@ form.mc__form {
   padding: 90px 16px 40px;
   box-sizing: border-box;
 }
+.formkit-form,
+.formkit-form * {
+  font-family: 'Bebas Neue', sans-serif !important;
+}
 .formkit-form {
   margin: 0 auto !important;
   max-width: 100% !important;
