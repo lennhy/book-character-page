@@ -13,6 +13,9 @@ import PageShell from "../PageShell/PageShell";
   - on aws amplify: add REACT_APP_WEB3FORMS_KEY in environment variables
 */
 
+// swap this file in frontend/public/screens to change the picture
+const PICTURE = { backgroundImage: `url(${process.env.PUBLIC_URL}/screens/statue.jpg)` };
+
 const ACCESS_KEY = process.env.REACT_APP_WEB3FORMS_KEY;
 
 const projectTypes = [
@@ -104,11 +107,15 @@ export default function ServiceInquiryForm() {
     return (
       <PageShell title="contact" className="postcard-page">
         <div className="postcard postcard--sent">
-          <h1 className="postcard__title">message sent</h1>
-          <p>thanks for reaching out. i'll get back to you soon.</p>
-          <button className="postcard__send" onClick={() => setStatus("idle")}>
-            send another
-          </button>
+          <div className="postcard__image" style={PICTURE} aria-hidden="true" />
+          <div className="postcard__right">
+            <p className="postcard__brand">polyverge</p>
+            <h1 className="postcard__title">message <span className="postcard__mark">sent</span></h1>
+            <p className="postcard__lede">thanks for reaching out. i'll get back to you soon.</p>
+            <button className="postcard__send" onClick={() => setStatus("idle")}>
+              send another
+            </button>
+          </div>
         </div>
       </PageShell>
     );
@@ -117,13 +124,17 @@ export default function ServiceInquiryForm() {
   return (
     <PageShell title="contact" className="postcard-page">
       <form className="postcard" onSubmit={handleSubmit} noValidate>
-        <div className="postcard__left">
-          <h1 className="postcard__title">let's work together</h1>
-          <p>tell me about your project and i'll get back to you.</p>
-          <p className="postcard__small">commercial &amp; brand video, ai vfx and more.</p>
-        </div>
+        <div className="postcard__image" style={PICTURE} aria-hidden="true" />
 
         <div className="postcard__right">
+          <p className="postcard__brand">polyverge</p>
+          <h1 className="postcard__title">let's work <span className="postcard__mark">together</span></h1>
+          <p className="postcard__lede">
+            tell me about your project and i'll get back to you.
+            <br />
+            commercial &amp; brand video, ai vfx and more.
+          </p>
+
           {/* hidden spam trap, keep display: none */}
           <input
             type="checkbox"
@@ -134,18 +145,18 @@ export default function ServiceInquiryForm() {
           />
 
           <label>
-            name: *
+            name *
             <input type="text" value={form.name} onChange={update("name")} placeholder="your name" />
           </label>
 
           <label>
-            email: *
+            email *
             <input type="email" value={form.email} onChange={update("email")} placeholder="you@example.com" />
           </label>
 
           <div className="postcard__row">
             <label>
-              project type:
+              project type
               <select value={form.projectType} onChange={update("projectType")}>
                 <option value="">select one</option>
                 {projectTypes.map((t) => (
@@ -154,13 +165,13 @@ export default function ServiceInquiryForm() {
               </select>
             </label>
             <label>
-              budget:
+              budget
               <input type="text" value={form.budget} onChange={update("budget")} placeholder="budget range" />
             </label>
           </div>
 
           <label>
-            message: *
+            message *
             <textarea
               value={form.message}
               onChange={update("message")}
@@ -171,9 +182,8 @@ export default function ServiceInquiryForm() {
           {error && <p className="postcard__error">{error}</p>}
 
           <div className="postcard__foot">
-            <span>* denotes a required field</span>
             <button type="submit" className="postcard__send" disabled={status === "sending"}>
-              {status === "sending" ? "sending..." : "send \u2192"}
+              {status === "sending" ? "sending..." : "send message"}
             </button>
           </div>
         </div>
