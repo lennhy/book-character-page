@@ -98,15 +98,17 @@ function VideoCard({ title, blurb, url, index, about, comingSoon, onActive, open
     >
       {playing ? (
         <div className="work-card__box">
-          <span className="work-card__frame">
-            <iframe
-              src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
-              title={title}
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-            />
-          </span>
+          {/* the player covers the whole box. the thumbnail space and words stay underneath,
+              hidden, so the box keeps its size and nothing around it moves */}
+          <iframe
+            className="work-card__player"
+            src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
+            title={title}
+            frameBorder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+          />
+          <span className="work-card__frame" />
           {text}
         </div>
       ) : (
