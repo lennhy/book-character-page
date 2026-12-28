@@ -37,7 +37,7 @@ export default function CubeFace() {
     const key = new THREE.DirectionalLight(0xffffff, 2.2);
     key.position.set(-30, 40, 60);
     scene.add(key);
-    const rim = new THREE.PointLight(0x6c9bd1, 1400, 160);
+    const rim = new THREE.PointLight(0xe0232f, 1400, 160);
     rim.position.set(30, -10, 30);
     scene.add(rim);
 
