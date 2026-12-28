@@ -105,8 +105,8 @@ export const HOLOGRAMS = [
     sub: "werewolf render",
     file: "/models/werewolf.glb",
     placeholder: werewolfPlaceholder,
-    pos: [-46, 24, 0],
-    size: 14,
+    pos: [-29, 15, 0],
+    size: 9,
   },
   {
     id: "films",
@@ -114,8 +114,8 @@ export const HOLOGRAMS = [
     sub: "characters",
     file: "/models/characters.glb",
     placeholder: charactersPlaceholder,
-    pos: [46, 28, 0],
-    size: 14,
+    pos: [29, 17, 0],
+    size: 10,
   },
   {
     id: "titles",
@@ -123,8 +123,8 @@ export const HOLOGRAMS = [
     sub: "title sequence model",
     file: "/models/title-sequence.glb",
     placeholder: titlePlaceholder,
-    pos: [46, 3, 0],
-    size: 12,
+    pos: [29, 2, 0],
+    size: 9,
   },
 ];
 

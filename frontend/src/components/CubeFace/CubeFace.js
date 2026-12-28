@@ -93,10 +93,10 @@ export default function CubeFace() {
       camera.aspect = w / h;
       // fit the face (and the holograms beside it) into view on any screen
       const wideScreen = w / h > 1;
-      const halfH = wideScreen ? 40 : 50;
-      faceY = wideScreen ? -2 : 6;
+      const halfH = wideScreen ? 23.5 : 24; // the face is ~44 tall: it fills the screen top to bottom
+      faceY = 0;
       faceGroup.position.y = faceY;
-      const halfW = w / h > 1 ? 60 : 27; // phones: face only, holograms stack
+      const halfW = w / h > 1 ? 38 : 16; // desktop: holograms sit beside the face; phones: face fills the width
       const fov = (camera.fov * Math.PI) / 180;
       const distH = halfH / Math.tan(fov / 2);
       const distW = halfW / (Math.tan(fov / 2) * camera.aspect);
@@ -228,9 +228,9 @@ export default function CubeFace() {
         h.root.position.y = h.def.pos[1] + Math.sin(t * 1.5 + idx) * 0.8;
         // on phones, stack all three smaller under the face
         if (!wide) {
-          h.root.position.x = (idx - 1) * 17;
-          h.root.position.y = -16 + Math.sin(t * 1.5 + idx) * 0.8;
-          h.root.scale.setScalar(0.4);
+          h.root.position.x = (idx - 1) * 10;
+          h.root.position.y = -3 + Math.sin(t * 1.5 + idx) * 0.8;
+          h.root.scale.setScalar(0.3);
         } else {
           h.root.position.x = h.def.pos[0];
           h.root.scale.setScalar(1);
