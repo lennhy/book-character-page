@@ -12,30 +12,14 @@ import ServiceInquiryForm from "./components/ServiceInquiryForm/ServiceInquiryFo
 import NovelPage from "./Pages/NovelPage";
 import FilmPage from "./Pages/FilmPage";
 
-const INTRO_KEY = "introSeen";
-
-// the intro only plays on the homepage, once per browser session
-function shouldShowIntro() {
-  try {
-    return window.location.pathname === "/" && !sessionStorage.getItem(INTRO_KEY);
-  } catch {
-    return false;
-  }
-}
-
 function App() {
-  const [loading, setLoading] = useState(shouldShowIntro);
+  const [loading, setLoading] = useState(true);
 
+  // the intro text shows for 2 seconds on every page load, as before
   useEffect(() => {
-    if (!loading) return;
-    const timer = setTimeout(() => {
-      try {
-        sessionStorage.setItem(INTRO_KEY, "1");
-      } catch {}
-      setLoading(false);
-    }, 2000);
+    const timer = setTimeout(() => setLoading(false), 2000);
     return () => clearTimeout(timer);
-  }, [loading]);
+  }, []);
 
   return (
     <div className="App">

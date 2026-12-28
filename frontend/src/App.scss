@@ -86,22 +86,22 @@ body {
   top: 0;
 }
 .loading .loading__load-ruler{
-  animation: loadanimation 2s ease-in-out;
+  animation: loadanimation 6s ease-in-out;
   width: 100px;
   height: 40px;
   position: absolute;
   top: 0;
-  background-color: $accent;
+  background-color: $light;
   z-index: 8;
   transform: skew(-50deg);
 }
 
 .loading__load-ruler--2{
-  animation: loadanimation-reverse 2s ease-in-out;
+  animation: loadanimation-reverse 6s ease-in-out;
   width: 100px;
   height: 40px;
   position: absolute;
-  background-color: $accent;
+  background-color: $light;
   bottom: 0;
   right:0px;
   z-index: 8;
