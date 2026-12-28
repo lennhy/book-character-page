@@ -49,7 +49,7 @@ export default function LoadingHologram({ onReady, leaving }) {
         obj.position.sub(centre);
         const holder = new THREE.Group();
         holder.add(obj);
-        holder.scale.setScalar(5.2 / Math.max(size.x, size.y, size.z || 1));
+        holder.scale.setScalar(2.6 / Math.max(size.x, size.y, size.z || 1));
         spin.add(holder);
         readyRef.current && readyRef.current();
       },
