@@ -92,7 +92,7 @@ export default function CubeFace() {
 
     // --------------------------------------------------------- holograms
     const phone = window.matchMedia(PHONE);
-    const holos = HOLOGRAMS.map((d) => createHologram(d, scene));
+    const holos = HOLOGRAMS.map((d) => createHologram(d, scene, () => layoutPhone()));
 
     // phones: where each hologram floats once the face is tapped. worked out in pixels
     // from the real label sizes, so the stack fills the free space on any phone.
@@ -304,7 +304,8 @@ export default function CubeFace() {
         const target = hoverRef.current ? 1 : 0;
         h.opacity += (target - h.opacity) * Math.min(1, dt * 5);
         h.root.visible = h.opacity > 0.01;
-        h.material.uniforms.uOpacity.value = h.opacity;
+        if (h.ready) h.shown += (1 - h.shown) * Math.min(1, dt * 4);
+        h.material.uniforms.uOpacity.value = h.opacity * h.shown;
         h.material.uniforms.uTime.value = t;
         h.spin.rotation.y = t * 0.7 + idx * 2;
         h.root.position.y = h.def.pos[1] + Math.sin(t * 1.5 + idx) * 0.8;

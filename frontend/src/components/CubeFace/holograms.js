@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { loadModel } from "./loadModel";
 
 // ---------------------------------------------------------------------------
 // hologram look: fresnel glow + moving scanlines + flicker, additive light blue.
@@ -40,72 +40,14 @@ export function makeHologramMaterial(color = "#6c9bd1") {
   });
 }
 
-const box = (w, h, d, x = 0, y = 0, z = 0) => {
-  const g = new THREE.BoxGeometry(w, h, d);
-  g.translate(x, y, z);
-  return g;
-};
-const merge = (geoms) => {
-  // tiny merge: group meshes instead of pulling in BufferGeometryUtils
-  const g = new THREE.Group();
-  geoms.forEach(([geo, mat]) => g.add(new THREE.Mesh(geo, mat)));
-  return g;
-};
-
-// ---------------------------------------------------------------------------
-// placeholder figures, used until real models exist at /models/*.glb
-// ---------------------------------------------------------------------------
-function werewolfPlaceholder(mat) {
-  const parts = [
-    [new THREE.CapsuleGeometry(1.5, 3.2, 4, 10).translate(0, 0, 0), mat], // torso
-    [new THREE.SphereGeometry(1.2, 14, 10).translate(0.3, 3.1, 0.4), mat], // head
-    [new THREE.ConeGeometry(0.55, 1.5, 6).rotateX(Math.PI / 2).translate(0.3, 2.9, 1.9), mat], // snout
-    [new THREE.ConeGeometry(0.35, 1.1, 5).translate(-0.4, 4.5, 0.2), mat], // ear
-    [new THREE.ConeGeometry(0.35, 1.1, 5).translate(1.0, 4.5, 0.2), mat], // ear
-    [new THREE.CapsuleGeometry(0.5, 3.0, 3, 8).rotateZ(0.6).translate(-2.6, 0.6, 0.8), mat], // arm
-    [new THREE.CapsuleGeometry(0.5, 3.0, 3, 8).rotateZ(-0.6).translate(2.6, 0.6, 0.8), mat], // arm
-    [new THREE.CapsuleGeometry(0.65, 2.8, 3, 8).translate(-0.9, -4.2, 0), mat], // leg
-    [new THREE.CapsuleGeometry(0.65, 2.8, 3, 8).translate(0.9, -4.2, 0), mat], // leg
-  ];
-  return merge(parts);
-}
-
-function humanoid(mat, x, h, s = 1) {
-  const g = merge([
-    [new THREE.CapsuleGeometry(0.7 * s, 2.2 * h, 4, 8), mat],
-    [new THREE.SphereGeometry(0.62 * s, 12, 10).translate(0, 2.1 * h, 0), mat],
-    [new THREE.CapsuleGeometry(0.28 * s, 2.2 * h, 3, 6).translate(-0.5 * s, -2.4 * h, 0), mat],
-    [new THREE.CapsuleGeometry(0.28 * s, 2.2 * h, 3, 6).translate(0.5 * s, -2.4 * h, 0), mat],
-  ]);
-  g.position.x = x;
-  return g;
-}
-function charactersPlaceholder(mat) {
-  const g = new THREE.Group();
-  g.add(humanoid(mat, -2.6, 1.0));
-  g.add(humanoid(mat, 0, 1.15, 1.1));
-  g.add(humanoid(mat, 2.6, 0.9, 0.95));
-  return g;
-}
-function titlePlaceholder(mat) {
-  // statue on a pedestal with the title sign above it, like the title sequence
-  const g = merge([
-    [box(5, 0.8, 3, 0, -4.8, 0), mat],
-    [new THREE.CapsuleGeometry(1.2, 3, 4, 10).translate(0, -2, 0), mat],
-    [new THREE.SphereGeometry(1.0, 12, 10).translate(0.2, 0.6, 0.3), mat],
-    [box(6.5, 1.1, 0.15, 0, 3.4, 0), mat],
-  ]);
-  return g;
-}
-
 // each id matches a video id in VideoPage.jsx: clicking the hologram opens that video
+// files are compact web copies of the original hf_*.glb models in the same folder
 export const HOLOGRAMS = [
   {
     id: "vfx",
     title: "Live Action Footage with AI VFX Composite",
     sub: "live action + ai vfx",
-    file: "/models/hf_20261228_074124_9ba410e6-a821-4e93-9077-5c823858e6e5.glb",
-    placeholder: werewolfPlaceholder,
+    file: "/models/vfx.glb",
     pos: [-29, 19, 0],
     size: 14,
   },
@@ -113,8 +55,7 @@ export const HOLOGRAMS = [
     id: "films",
     title: "Short Live Action Films",
     sub: "sci-fi, fantasy, action",
-    file: "/models/hf_20261228_074127_228b9c0c-6bc8-4449-9edb-1d10edc91a30.glb",
-    placeholder: charactersPlaceholder,
+    file: "/models/films.glb",
     pos: [29, 25, 0],
     size: 14,
   },
@@ -122,8 +63,7 @@ export const HOLOGRAMS = [
     id: "titles",
     title: "AI 3D Title Sequences",
     sub: "werewolf statue",
-    file: "/models/hf_20261228_074121_44ec2630-1e1b-4db9-8f68-630726d76a34.glb",
-    placeholder: titlePlaceholder,
+    file: "/models/titles.glb",
     pos: [29, 5, 0],
     size: 12,
   },
@@ -142,8 +82,8 @@ function fit(object, size) {
   return holder;
 }
 
-// builds a hologram: tries the real .glb first, falls back to the placeholder
-export function createHologram(def, scene) {
+// builds a hologram. nothing stands in for the model: it fades in once it has loaded
+export function createHologram(def, scene, onReady) {
   const material = makeHologramMaterial();
   const root = new THREE.Group();
   root.position.set(...def.pos);
@@ -151,29 +91,22 @@ export function createHologram(def, scene) {
   const spin = new THREE.Group();
   root.add(spin);
 
-  const holo = { def, root, spin, material, opacity: 0, ratio: 1 };
+  // ratio: how tall the model is next to the box it's fitted into. shown: 0..1 fade in
+  const holo = { def, root, spin, material, opacity: 0, ratio: 1, ready: false, shown: 0 };
 
-  const place = (obj) => {
-    obj.traverse((o) => {
-      if (o.isMesh) o.material = material;
-    });
-    const fitted = fit(obj, def.size);
-    // how tall it really is next to the box it was fitted into (measured before it's
-    // added to the scene, so the current on-screen scale doesn't skew it)
-    holo.ratio = new THREE.Box3().setFromObject(fitted).getSize(new THREE.Vector3()).y / def.size;
-    spin.add(fitted);
-  };
-  place(def.placeholder(material));
-
-  new GLTFLoader().load(
-    def.file,
-    (gltf) => {
-      spin.clear();
-      place(gltf.scene);
-    },
-    undefined,
-    (err) => console.warn("hologram model failed to load, using placeholder:", def.file, err)
-  );
+  loadModel(def.file)
+    .then((obj) => {
+      obj.traverse((o) => {
+        if (o.isMesh) o.material = material;
+      });
+      const fitted = fit(obj, def.size);
+      // measured before it joins the scene, so the current on-screen scale doesn't skew it
+      holo.ratio = new THREE.Box3().setFromObject(fitted).getSize(new THREE.Vector3()).y / def.size;
+      spin.add(fitted);
+      holo.ready = true;
+      onReady();
+    })
+    .catch((err) => console.warn("hologram model failed to load:", def.file, err));
 
   scene.add(root);
   return holo;
