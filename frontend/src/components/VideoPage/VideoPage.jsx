@@ -7,16 +7,28 @@ const videos = [
     title: "AI 3D Title Sequences",
     description: "Title sequence for Werewolf In New York.",
     url: "https://youtu.be/AWYsbkIkGTs?si=ZOl8fRy3_IaOduE0",
+    about: [
+      "Opening titles that set the tone before the first scene. Each sequence is built around a sculpted 3D subject, such as a statue, a creature or a symbol, lit and animated like a piece of cinema rather than a motion graphics template.",
+      "I design the concept, build and animate the 3D, and finish it with AI-assisted VFX, sound-ready timing and your name or title worked into the shot. Made for series, shorts, trailers and brand intros.",
+    ],
   },
   {
     title: "Live Action Footage with AI VFX Composite",
     description: "Episode 2 of Werewolf In New York.",
     url: "https://youtu.be/hsZUtfI-iZM?si=6R8DU8baHxwtogF6",
+    about: [
+      "Real footage, shot properly on camera, then extended with VFX that would normally need a studio budget: creatures, transformations, impossible environments and stylized looks.",
+      "I handle the shoot, the edit and the AI VFX composite end to end, so the effects are planned around the footage from the start and sit in the frame naturally.",
+    ],
   },
   {
     title: "Short Live Action Films",
     description: "Sci-fi, fantasy and action shorts.",
     url: "https://youtu.be/V722KkfKw8w?si=YfvrYqCCnJkyOckD",
+    about: [
+      "Short films in sci-fi, fantasy and action, written, directed and edited with a cinematic eye for story, performance and atmosphere.",
+      "From script to final cut: camera operation, direction of actors, editing, color and AI-assisted VFX where the story needs it. Self-funded and independent, so every decision serves the story.",
+    ],
   },
   {
     title: "Cinematic Commercial Ads",
@@ -34,13 +46,18 @@ function getYouTubeId(url) {
   return match ? match[1] : null;
 }
 
-function VideoCard({ title, description, url, index }) {
+function VideoCard({ title, description, url, index, about, onActive }) {
   const [playing, setPlaying] = useState(false);
   const id = getYouTubeId(url);
   if (!id) return null;
 
   return (
-    <article className={`work-card ${playing ? "is-playing" : ""}`} style={{ "--i": index }}>
+    <article
+      className={`work-card ${playing ? "is-playing" : ""}`}
+      style={{ "--i": index }}
+      onMouseEnter={onActive}
+      onFocus={onActive}
+    >
       {playing ? (
         <iframe
           src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
@@ -75,6 +92,12 @@ function VideoCard({ title, description, url, index }) {
           </span>
         </button>
       )}
+      {/* phones have no hover, so each card carries its own description */}
+      <div className="work-card__about">
+        {about.map((t) => (
+          <p key={t}>{t}</p>
+        ))}
+      </div>
     </article>
   );
 }
@@ -82,13 +105,26 @@ function VideoCard({ title, description, url, index }) {
 export default function VideoPage() {
   // videos without a link yet (coming soon) stay hidden until a url is added
   const ready = videos.filter((v) => !v.comingSoon);
+  const [active, setActive] = useState(0);
+  const current = ready[active];
+
   return (
     <PageShell title="what i do">
       <section className="work-page__grid">
         {ready.map((v, i) => (
-          <VideoCard key={v.title} index={i} {...v} />
+          <VideoCard key={v.title} index={i} {...v} onActive={() => setActive(i)} />
         ))}
       </section>
+
+      <section className="work-detail" aria-live="polite">
+        <h2 key={current.title} className="work-detail__title">{current.title}</h2>
+        <div key={`${current.title}-text`} className="work-detail__text">
+          {current.about.map((t) => (
+            <p key={t}>{t}</p>
+          ))}
+        </div>
+      </section>
+
       <a
         className="work-page__all"
         href="https://www.youtube.com/@Polyverge"
