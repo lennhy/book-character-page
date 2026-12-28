@@ -5,18 +5,17 @@ import PageShell from "../PageShell/PageShell";
 const videos = [
   {
     title: "AI 3D Title Sequences",
-    description: "Title Sequence for Werewolf In New York Series.",
+    description: "Title sequence for Werewolf In New York.",
     url: "https://youtu.be/AWYsbkIkGTs?si=ZOl8fRy3_IaOduE0",
   },
   {
     title: "Live Action Footage with AI VFX Composite",
-    description: "Episode 2 Of Werewolf In New York.",
+    description: "Episode 2 of Werewolf In New York.",
     url: "https://youtu.be/hsZUtfI-iZM?si=6R8DU8baHxwtogF6",
   },
   {
     title: "Short Live Action Films",
-    description:
-      "An extraordinary being must guide a young man to finish his art, because the fate of the world may depend on it.",
+    description: "Sci-fi, fantasy and action shorts.",
     url: "https://youtu.be/V722KkfKw8w?si=YfvrYqCCnJkyOckD",
   },
   {
@@ -35,50 +34,69 @@ function getYouTubeId(url) {
   return match ? match[1] : null;
 }
 
-function VideoCard({ title, description, url, comingSoon, index }) {
+function VideoCard({ title, description, url, index }) {
   const [playing, setPlaying] = useState(false);
-  const id = comingSoon ? null : getYouTubeId(url);
+  const id = getYouTubeId(url);
+  if (!id) return null;
 
   return (
-    <article className="work-card" style={{ "--i": index }}>
-      <div className="work-card__frame">
-        {comingSoon ? (
-          <div className="work-card__soon">coming soon</div>
-        ) : !id ? (
-          <div className="work-card__soon">invalid youtube link</div>
-        ) : playing ? (
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
-            title={title}
-            frameBorder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
+    <article className={`work-card ${playing ? "is-playing" : ""}`} style={{ "--i": index }}>
+      {playing ? (
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
+          title={title}
+          frameBorder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+        />
+      ) : (
+        <button className="work-card__button" onClick={() => setPlaying(true)} aria-label={`play ${title}`}>
+          <img
+            src={`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`}
+            alt=""
+            loading="lazy"
+            // not every video has a max-res thumbnail, fall back to the standard one
+            onError={(e) => {
+              if (!e.currentTarget.dataset.fallback) {
+                e.currentTarget.dataset.fallback = "1";
+                e.currentTarget.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+              }
+            }}
           />
-        ) : (
-          <button onClick={() => setPlaying(true)} aria-label={`play ${title}`}>
-            <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" />
-            <span className="work-card__play">
-              <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
-                <path d="M8 5v14l11-7z" />
-              </svg>
-            </span>
-          </button>
-        )}
-      </div>
-      <h2>{title}</h2>
-      <p>{description}</p>
+          <span className="work-card__shade" />
+          <span className="work-card__text">
+            <strong>{title}</strong>
+            <span>{description}</span>
+          </span>
+          <span className="work-card__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </span>
+        </button>
+      )}
     </article>
   );
 }
 
 export default function VideoPage() {
+  // videos without a link yet (coming soon) stay hidden until a url is added
+  const ready = videos.filter((v) => !v.comingSoon);
   return (
     <PageShell title="what i do">
       <section className="work-page__grid">
-        {videos.map((v, i) => (
+        {ready.map((v, i) => (
           <VideoCard key={v.title} index={i} {...v} />
         ))}
       </section>
+      <a
+        className="work-page__all"
+        href="https://www.youtube.com/@Polyverge"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        view all
+      </a>
     </PageShell>
   );
 }

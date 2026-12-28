@@ -6,7 +6,7 @@
   min-height: 100vh;
   min-height: 100dvh;
   box-sizing: border-box;
-  padding: 15vh 24px 8vh;
+  padding: 15vh 3vw 8vh;
   background: radial-gradient(ellipse at 50% 55%, #0b1118 0%, $dark 60%);
   color: $light;
   font-family: $font;
@@ -23,7 +23,7 @@
 
   &__content {
     width: 100%;
-    max-width: 1200px;
+    max-width: none;
     margin: 0 auto;
     @include flex-column;
     align-items: center;
