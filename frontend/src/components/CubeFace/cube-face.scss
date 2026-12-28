@@ -59,7 +59,7 @@
       border-bottom: 2px solid $light;
       padding-bottom: 2px;
       transition: color 0.2s, border-color 0.2s;
-      &:hover { color: $accent-text; border-color: $accent; }
+      &:hover { color: $accent-text; border-color: $accent-text; }
     }
   }
 

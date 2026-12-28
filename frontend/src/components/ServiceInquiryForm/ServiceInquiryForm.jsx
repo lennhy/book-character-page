@@ -109,7 +109,7 @@ export default function ServiceInquiryForm() {
         <div className="postcard postcard--sent">
           <div className="postcard__image" style={PICTURE} aria-hidden="true" />
           <div className="postcard__right">
-            <h1 className="postcard__title">message sent</h1>
+            <h1 className="postcard__title">message <span className="postcard__mark">sent</span></h1>
             <p className="postcard__lede">thanks for reaching out. i'll get back to you soon.</p>
             <button className="postcard__send" onClick={() => setStatus("idle")}>
               send another
@@ -126,7 +126,7 @@ export default function ServiceInquiryForm() {
         <div className="postcard__image" style={PICTURE} aria-hidden="true" />
 
         <div className="postcard__right">
-          <h1 className="postcard__title">let's work together</h1>
+          <h1 className="postcard__title">let's work <span className="postcard__mark">together</span></h1>
           <p className="postcard__lede">
             tell me about your project and i'll get back to you.
             <br />
