@@ -116,9 +116,11 @@
     -webkit-tap-highlight-color: transparent;
 
     // links only (the button has its own style): white fill, same as desktop
-    &:not(.mobile-cta):hover,
     &:not(.mobile-cta):focus-visible,
     &:not(.mobile-cta).active { color: #0f0f0f; background: #fff; outline: none; }
+    @include mouse {
+      &:not(.mobile-cta):hover { color: #0f0f0f; background: #fff; }
+    }
   }
 
   // links rise in one after another when the menu opens
