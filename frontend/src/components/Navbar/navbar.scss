@@ -137,7 +137,9 @@ a:active > .cta-swap {
   background-position: left bottom;
   backdrop-filter: blur(6px);
 
-  // hover: the background sweeps to red and the text turns white
+  // hover: the background sweeps to red and the text turns white.
+  // .active: stays red the whole time the contact page is open
+  &.active,
   &:hover {
     background-position: right bottom;
     color: #fff;

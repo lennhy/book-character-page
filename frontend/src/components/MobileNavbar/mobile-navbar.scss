@@ -148,6 +148,6 @@
     &:hover,
     &:focus-visible,
     &:active { background: #e0232f; color: #fff; padding-left: 20px; }
-    &.active { color: #0b0b0c; }
+    &.active { background: #e0232f; color: #fff; } // stays red while the contact page is open
   }
 }
