@@ -48,8 +48,12 @@ const Navbar = () => {
           <NavLink className="nav-links" to="/newsletter">Newsletter</NavLink>
         </div>
         <div className="right">
-          <p className="nav-cta-headline">Start your video campaign</p>
-          <NavLink className="nav-links nav-cta" to="/serviceinquiry">Let's Work Together</NavLink>
+          <NavLink className="nav-links nav-cta" to="/serviceinquiry">
+            <span className="cta-swap">
+              <span>Start your video campaign</span>
+              <span aria-hidden="true">Let's work together</span>
+            </span>
+          </NavLink>
         </div>
       </nav>
     </>
