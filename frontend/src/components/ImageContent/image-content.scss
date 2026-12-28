@@ -1,3 +1,5 @@
+@use "../../styles/partials/mixins" as *;
+
 //  ----------------- | Images for landing page | ------------------------
 .category-image {
   position: relative;
@@ -60,7 +62,7 @@
 }
 
 // --------------------- |  Media   | ----------------------------
-@media screen and (max-width: 450px) {
+@include mobile {
 
   .image-gallery{
     flex-flow: column;

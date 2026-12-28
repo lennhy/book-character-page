@@ -1,20 +1,16 @@
-import "./film-page.css";
+import "./film-page.scss";
+import PageShell from "../components/PageShell/PageShell";
 
 export default function FilmPage() {
-    return (
-        <>
-          <section className="page-container">
-            <iframe 
-              width="560" 
-              height="315" 
-              src="https://www.youtube.com/embed/-Ib1vvFMVo4" 
-              title="YouTube video player" 
-              frameborder="0" 
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-              allowFullScreen>
-            </iframe>
-          </section>
-        </>
-      )
-
-} 
+  return (
+    <PageShell title="film" className="film-page">
+      <iframe
+        src="https://www.youtube.com/embed/-Ib1vvFMVo4"
+        title="YouTube video player"
+        frameBorder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowFullScreen
+      ></iframe>
+    </PageShell>
+  );
+}

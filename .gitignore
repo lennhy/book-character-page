@@ -5,3 +5,5 @@ frontend/.env
 .DS_Store
 frontend/.DS_Store
 frontend/public/.DS_Store
+
+.DS_Store

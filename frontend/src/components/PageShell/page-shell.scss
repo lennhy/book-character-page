@@ -1,0 +1,35 @@
+@use "../../styles/partials/variables" as *;
+@use "../../styles/partials/mixins" as *;
+
+// mirrors .cube-face: same soft blue glow, title 11vh from the top, same type
+.page-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding: 15vh 3vw 8vh;
+  background: radial-gradient(ellipse at 50% 55%, #0b1118 0%, $dark 60%);
+  color: $light;
+  font-family: $font;
+  text-align: center;
+
+  &__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  &__content {
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+    @include flex-column;
+    align-items: center;
+  }
+
+  @include mobile {
+    padding: 16vh 16px 6vh;
+  }
+}

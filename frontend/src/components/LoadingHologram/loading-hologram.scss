@@ -1,0 +1,18 @@
+@use "../../styles/partials/variables" as *;
+
+// full-screen loader: the hologram sits in the middle of a dark, softly lit page
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: radial-gradient(ellipse at 50% 50%, #0b1118 0%, $dark 65%);
+  transition: opacity 0.45s ease;
+
+  &--leaving { opacity: 0; pointer-events: none; }
+
+  &__stage {
+    position: absolute;
+    inset: 0;
+    canvas { display: block; width: 100% !important; height: 100% !important; }
+  }
+}

@@ -1,0 +1,130 @@
+@use "../../styles/partials/variables" as *;
+@use "../../styles/partials/mixins" as *;
+
+.cube-face {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 55%, #0b1118 0%, $dark 60%);
+
+  &__stage {
+    position: absolute;
+    inset: 0;
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
+  }
+
+  // the brand name, as big as it gets, sitting behind the face (the canvas is transparent)
+  &__title {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.04em;
+    z-index: 1;
+    margin: 0;
+    text-align: center;
+    font-family: $font;
+    font-weight: 400;
+    font-size: 28vw;
+    line-height: 0.82;
+    letter-spacing: 0;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: $light;
+    pointer-events: none;
+    user-select: none;
+  }
+  &__stage { z-index: 2; }
+
+  &__intro {
+    position: absolute;
+    z-index: 3;
+    left: 4vw;
+    bottom: calc(28vw * 0.82 + 3vh);
+    color: $light;
+    font-family: $font;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    p { margin: 0 0 8px; font-size: clamp(18px, 1.6vw, 26px); }
+    a {
+      color: $light;
+      font-size: clamp(24px, 2.4vw, 38px);
+      text-decoration: none;
+      border-bottom: 2px solid $light;
+      padding-bottom: 2px;
+      transition: color 0.2s, border-color 0.2s;
+      &:hover { color: $accent-text; border-color: $accent-text; }
+    }
+  }
+
+  &__hint {
+    position: absolute;
+    z-index: 3;
+    right: 4vw;
+    bottom: calc(28vw * 0.82 + 3vh);
+    font-size: 16px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: $accent-text;
+    pointer-events: none;
+    margin: 0;
+    animation: hint-pulse 2s ease-in-out infinite;
+  }
+
+  &__label {
+    z-index: 3;
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    pointer-events: none;
+    text-align: center;
+    width: min(260px, 40vw);
+    font-family: $font;
+    text-transform: uppercase;
+    color: $light;
+    will-change: transform, opacity;
+
+    strong {
+      display: block;
+      font-weight: 400;
+      font-size: 22px;
+      letter-spacing: 0.08em;
+      line-height: 1.25;
+    }
+    span {
+      display: block;
+      margin-top: 4px;
+      font-size: 16px;
+      letter-spacing: 0.3em;
+      color: $accent-text;
+    }
+    @include mobile {
+      width: 30vw;
+      strong { font-size: 11px; }
+      span { font-size: 9px; letter-spacing: 0.15em; }
+    }
+  }
+
+  &--fallback {
+    @include center-element;
+    h1 {
+      font-family: $font;
+      font-weight: 300;
+      letter-spacing: 0.5em;
+      color: $light;
+      text-transform: uppercase;
+    }
+  }
+}
+
+@keyframes hint-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
