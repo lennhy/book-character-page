@@ -6,17 +6,6 @@ import PageShell from "../PageShell/PageShell";
 // id: what the landing page holograms link to (/videopage?video=id)
 const videos = [
   {
-    id: "titles",
-    title: "AI 3D Title Sequences",
-    description: "Title sequence for Werewolf In New York.",
-    blurb: "Title Sequence for Werewolf In New York Series.",
-    url: "https://youtu.be/AWYsbkIkGTs?si=ZOl8fRy3_IaOduE0",
-    about: [
-      "Opening titles that set the tone before the first scene. Each sequence is built around a sculpted 3D subject, such as a statue, a creature or a symbol, lit and animated like a piece of cinema rather than a motion graphics template.",
-      "I design the concept, build and animate the 3D, and finish it with AI-assisted VFX, sound-ready timing and your name or title worked into the shot. Made for series, shorts, trailers and brand intros.",
-    ],
-  },
-  {
     id: "vfx",
     title: "Live Action Footage with AI VFX Composite",
     description: "Episode 2 of Werewolf In New York.",
@@ -25,6 +14,17 @@ const videos = [
     about: [
       "Real footage, shot properly on camera, then extended with VFX that would normally need a studio budget: creatures, transformations, impossible environments and stylized looks.",
       "I handle the shoot, the edit and the AI VFX composite end to end, so the effects are planned around the footage from the start and sit in the frame naturally.",
+    ],
+  },
+  {
+    id: "titles",
+    title: "AI 3D Title Sequences",
+    description: "Title sequence for Werewolf In New York.",
+    blurb: "Title Sequence for Werewolf In New York Series.",
+    url: "https://youtu.be/AWYsbkIkGTs?si=ZOl8fRy3_IaOduE0",
+    about: [
+      "Opening titles that set the tone before the first scene. Each sequence is built around a sculpted 3D subject, such as a statue, a creature or a symbol, lit and animated like a piece of cinema rather than a motion graphics template.",
+      "I design the concept, build and animate the 3D, and finish it with AI-assisted VFX, sound-ready timing and your name or title worked into the shot. Made for series, shorts, trailers and brand intros.",
     ],
   },
   {
