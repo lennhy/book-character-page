@@ -4,7 +4,7 @@ import data from "./face-cubes.json";
 import { HOLOGRAMS, createHologram } from "./holograms";
 import "./cube-face.scss";
 
-const RED = new THREE.Color("#ff1e2d");
+const GLOW = new THREE.Color("#ffffff");
 
 function hasWebGL() {
   try {
@@ -38,7 +38,7 @@ export default function CubeFace() {
     const key = new THREE.DirectionalLight(0xffffff, 2.2);
     key.position.set(-30, 40, 60);
     scene.add(key);
-    const rim = new THREE.PointLight(0xff1e2d, 2200, 160);
+    const rim = new THREE.PointLight(0xffffff, 1400, 160);
     rim.position.set(30, -10, 30);
     scene.add(rim);
 
@@ -169,7 +169,7 @@ export default function CubeFace() {
       for (let i = 0; i < count; i++) {
         const i3 = i * 3;
         let hx = home[i3], hy = home[i3 + 1], hz = home[i3 + 2];
-        // cubes near the pointer lift toward the camera and glow red
+        // cubes near the pointer lift toward the camera and glow white
         const dx = hx - px, dy = hy - py;
         const d2 = dx * dx + dy * dy;
         const near = Math.max(0, 1 - d2 / 90);
@@ -196,11 +196,11 @@ export default function CubeFace() {
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);
 
-        // shade from the photo, red when the pointer is close or holograms are on
+        // shade from the photo, bright when the pointer is close or holograms are on
         const g = base[i];
         color.setRGB(g, g, g);
-        if (near > 0) color.lerp(RED, Math.min(1, near * 1.2));
-        else if (hoverRef.current) color.lerp(RED, 0.1 + 0.08 * Math.sin(t * 3 + i));
+        if (near > 0) color.lerp(GLOW, Math.min(1, near * 1.2));
+        else if (hoverRef.current) color.lerp(GLOW, 0.1 + 0.08 * Math.sin(t * 3 + i));
         mesh.setColorAt(i, color);
       }
       first = false;

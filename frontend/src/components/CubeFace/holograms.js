@@ -2,10 +2,10 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 // ---------------------------------------------------------------------------
-// hologram look: fresnel glow + moving scanlines + flicker, additive red.
+// hologram look: fresnel glow + moving scanlines + flicker, additive white.
 // applied to any mesh, so a real .glb dropped in /public/models gets the same look.
 // ---------------------------------------------------------------------------
-export function makeHologramMaterial(color = "#ff1e2d") {
+export function makeHologramMaterial(color = "#ffffff") {
   return new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
