@@ -1,0 +1,109 @@
+@use "../../styles/partials/variables" as *;
+@use "../../styles/partials/mixins" as *;
+
+// contact: a rounded dark card, picture on the left, quiet filled fields on the right
+.postcard-page .page-shell__content { align-items: center; }
+
+.postcard {
+  width: 100%;
+  max-width: 1120px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 14px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #2a2a2c 0%, #0b0b0c 55%, #050505 100%);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+
+  &__image {
+    min-height: 560px;
+    border-radius: 14px;
+    background: #0b0b0c center / cover no-repeat; // picture is set inline from /public/screens
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+
+  &__right {
+    padding: 34px 48px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    font-family: $font;
+    text-align: left;
+    align-items: stretch;
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      font-size: 20px;
+      letter-spacing: 0.06em;
+      color: #e8e8ea;
+    }
+    input, select, textarea {
+      font: 400 21px $font;
+      letter-spacing: 0.04em;
+      color: $light;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid transparent;
+      border-radius: 4px;
+      padding: 12px 16px;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      width: 100%;
+      box-sizing: border-box;
+      &::placeholder { color: rgba(255, 255, 255, 0.32); }
+      &:focus { outline: none; background: rgba(255, 255, 255, 0.1); border-color: $accent; box-shadow: 0 0 0 3px rgba(108, 155, 209, 0.18); }
+    }
+    select option { background: $dark; }
+    textarea { min-height: 110px; resize: vertical; }
+  }
+
+  &__title {
+    font-size: clamp(44px, 5vw, 66px);
+    line-height: 1;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    color: $light;
+    margin: 0;
+  }
+  &__mark {
+    display: inline-block;
+    padding-bottom: 8px;
+    background: linear-gradient(#e0232f, #e0232f) no-repeat left bottom / 100% 4px;
+  }
+  &__lede {
+    font-size: 21px;
+    line-height: 1.35;
+    letter-spacing: 0.06em;
+    color: #d6d6d9;
+    margin: 0 0 10px;
+  }
+
+  &__row { display: flex; gap: 14px; }
+  &__foot { margin-top: 8px; }
+  &__send {
+    width: 100%;
+    font: 400 24px $font;
+    letter-spacing: 0.1em;
+    color: #0b0b0c;
+    background: #fff;
+    border: 0;
+    border-radius: 4px;
+    padding: 14px 28px;
+    cursor: pointer;
+    box-shadow: 0 8px 28px rgba(255, 255, 255, 0.12);
+    transition: background 0.2s, color 0.2s, transform 0.15s, box-shadow 0.2s;
+    &:hover { background: $accent; color: #fff; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(108, 155, 209, 0.35); }
+    &:disabled { opacity: 0.6; cursor: wait; }
+  }
+  &__error { color: #ff8a8f; font-family: $font; font-size: 18px; letter-spacing: 0.05em; margin: 0; }
+  &--sent .postcard__right { justify-content: center; }
+  &--sent .postcard__send { width: auto; align-self: flex-start; margin-top: 12px; }
+
+  @include mobile {
+    grid-template-columns: 1fr;
+    &__image { min-height: 220px; }
+    &__right { padding: 26px 20px 22px; }
+    &__row { flex-direction: column; }
+  }
+}

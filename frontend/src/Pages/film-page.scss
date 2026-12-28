@@ -1,8 +1,7 @@
-// ---------------------- | Media | -----------------------
-
-@media screen and (max-width: 450px) {
-    iframe {
-        width: 270px;
-        height: 161.25px;
-    }
+// the video is never wider than 960px or the screen and keeps a 16:9 shape
+.film-page iframe {
+  width: min(960px, 100%);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  align-self: center;
 }
