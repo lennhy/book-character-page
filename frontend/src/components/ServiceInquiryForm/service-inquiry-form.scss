@@ -1,0 +1,116 @@
+@use "../../styles/partials/variables" as *;
+@use "../../styles/partials/mixins" as *;
+
+// contact as a postcard: dotted border, split in two like the reference
+.postcard-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  @include center-element;
+  padding: 90px 24px 60px;
+  box-sizing: border-box;
+  background: radial-gradient(ellipse at 50% 50%, #1a0508 0%, $dark 65%);
+  color: $light;
+  font-family: "Oswald", sans-serif;
+  text-align: left;
+}
+
+.postcard {
+  width: 100%;
+  max-width: 980px;
+  display: grid;
+  grid-template-columns: 1fr 1.7fr;
+  gap: 0;
+  padding: 36px;
+  border: 3px solid $light;
+  outline: 14px dotted $accent;
+  outline-offset: 10px;
+  background: rgba(0, 0, 0, 0.55);
+
+  &__left {
+    padding-right: 32px;
+    border-right: 3px double rgba(255, 255, 255, 0.5);
+    p {
+      font-family: "Inter", sans-serif;
+      font-weight: 300;
+      line-height: 1.6;
+      color: #ddd;
+    }
+  }
+  &__title {
+    font-size: clamp(40px, 6vw, 72px);
+    line-height: 0.95;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-bottom: 20px;
+    color: $light;
+  }
+  &__small { margin-top: 16px; color: $accent !important; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; }
+
+  &__right {
+    padding-left: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      text-transform: uppercase;
+      font-size: 18px;
+      letter-spacing: 0.04em;
+    }
+    input, select, textarea {
+      font: 400 16px "Inter", sans-serif;
+      color: $light;
+      background: transparent;
+      border: 2px solid rgba(255, 255, 255, 0.6);
+      border-radius: 18px;
+      padding: 10px 16px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+      box-sizing: border-box;
+      &::placeholder { color: rgba(255, 255, 255, 0.4); }
+      &:focus { outline: none; border-color: $accent; box-shadow: 0 0 14px rgba(255, 30, 45, 0.45); }
+    }
+    select option { background: $dark; }
+    textarea { min-height: 150px; resize: vertical; border-radius: 22px; }
+  }
+  &__row { display: flex; gap: 14px; }
+  &__foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    font-size: 14px;
+    text-transform: uppercase;
+    color: $grey;
+  }
+  &__send {
+    font: 500 22px "Oswald", sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $light;
+    background: $accent;
+    border: 0;
+    border-radius: 6px;
+    padding: 10px 28px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s;
+    &:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(255, 30, 45, 0.5); }
+    &:disabled { opacity: 0.6; cursor: wait; }
+  }
+  &__error { color: $accent; font-family: "Inter", sans-serif; font-size: 14px; }
+  &--sent { display: block; text-align: center; p { margin: 12px 0 24px; font-family: "Inter", sans-serif; } }
+
+  @include mobile {
+    grid-template-columns: 1fr;
+    padding: 22px;
+    outline-width: 10px;
+    &__left { padding: 0 0 20px; border-right: 0; border-bottom: 3px double rgba(255, 255, 255, 0.5); margin-bottom: 20px; }
+    &__right { padding-left: 0; }
+    &__row { flex-direction: column; }
+    &__foot { flex-direction: column; align-items: stretch; text-align: center; }
+  }
+}

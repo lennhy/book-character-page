@@ -6,6 +6,7 @@ const MobileNavbar = ({scale, toggle}) => {
     <>
       <nav className="mobile-navigation" style={{'width': scale}}>
         <NavLink to="/videopage" onClick={toggle}>What I do</NavLink>
+        <NavLink to="/skills" onClick={toggle}>Skills</NavLink>
          <a 
             href="https://www.youtube.com/@Polyverge"
             target="_blank"

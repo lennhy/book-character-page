@@ -9,6 +9,7 @@ const Navbar = () => {
       <>
       {/* <NavLink className="nav-links" to="/clients">CLient Work</NavLink> */}
       <NavLink className="nav-links" to="/videopage">What I Do</NavLink>
+      <NavLink className="nav-links" to="/skills">Skills</NavLink>
       <a
         className="nav-links"
         href="https://www.youtube.com/@Polyverge"
@@ -31,7 +32,7 @@ const Navbar = () => {
         <div className="right">
           {addSubNav()}
           <NavLink className="nav-links" to="/newsletter">Newsletter</NavLink>
-          <NavLink className="nav-links nav-cta" to="/serviceinquiry">Work With Me</NavLink>
+          <NavLink className="nav-links nav-cta" to="/serviceinquiry">Contact</NavLink>
 
         </div>
       </nav>

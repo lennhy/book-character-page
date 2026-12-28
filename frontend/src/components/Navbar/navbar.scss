@@ -79,3 +79,48 @@
         margin-top: 15px;
     }
   }
+// ---------------------- | Redesign: condensed caps, slash separators, red underline | -----------------------
+@media (min-width: 901px) {
+  .navigation .right {
+    display: flex;
+    align-items: center;
+  }
+}
+.navigation a.nav-links {
+  font-family: "Oswald", sans-serif;
+  font-weight: 400;
+  font-size: 17px;
+  letter-spacing: 0.04em;
+  background: none;
+  padding: 6px 4px;
+  margin: 0 10px;
+  position: relative;
+  transition: color 0.2s;
+
+  &:not(:last-child)::after {
+    content: "/";
+    position: absolute;
+    right: -15px;
+    color: rgba(255, 255, 255, 0.45);
+  }
+  &::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    bottom: 0;
+    height: 2px;
+    background: #ff1e2d;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s;
+  }
+  &:hover, &.active { color: #fff; transform: none; background: none; }
+  &:hover::before, &.active::before { transform: scaleX(1); }
+}
+.navigation a.nav-links.nav-cta {
+  border: 0;
+  border-radius: 0;
+  margin-left: 14px;
+  background: none;
+}

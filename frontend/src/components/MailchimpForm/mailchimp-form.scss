@@ -48,8 +48,29 @@ form.mc__form {
   width: 100%;
 }
 
+// keep the Kit form (and the image inside it) within the page and the form's own box
+.newsletter-container {
+  padding: 90px 16px 40px;
+  box-sizing: border-box;
+}
 .formkit-form {
   margin: 0 auto !important;
+  max-width: 100% !important;
+  overflow: hidden;
+  box-sizing: border-box;
+
+  img,
+  picture,
+  video {
+    max-width: 100% !important;
+    height: auto !important;
+    object-fit: contain;
+  }
+  [data-style="clean"],
+  [data-element="column"] {
+    min-width: 0;
+    max-width: 100%;
+  }
 }
 // ---------------------- | Media | -----------------------
 

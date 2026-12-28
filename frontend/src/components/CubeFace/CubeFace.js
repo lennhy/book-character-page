@@ -1,0 +1,276 @@
+import { useEffect, useRef, useState } from "react";
+import * as THREE from "three";
+import data from "./face-cubes.json";
+import { HOLOGRAMS, createHologram } from "./holograms";
+import "./cube-face.scss";
+
+const RED = new THREE.Color("#ff1e2d");
+
+function hasWebGL() {
+  try {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
+export default function CubeFace() {
+  const mountRef = useRef(null);
+  const labelRefs = useRef([]);
+  const [supported] = useState(hasWebGL);
+  const [hovered, setHovered] = useState(false);
+  const hoverRef = useRef(false);
+
+  useEffect(() => {
+    if (!supported) return;
+    const mount = mountRef.current;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    mount.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(35, 1, 1, 600);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+    const key = new THREE.DirectionalLight(0xffffff, 2.2);
+    key.position.set(-30, 40, 60);
+    scene.add(key);
+    const rim = new THREE.PointLight(0xff1e2d, 2200, 160);
+    rim.position.set(30, -10, 30);
+    scene.add(rim);
+
+    // ------------------------------------------------------------- cubes
+    const cubes = data.cubes;
+    const count = cubes.length;
+    const mesh = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(0.88, 0.88, 0.88),
+      new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.25 }),
+      count
+    );
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    scene.add(mesh);
+
+    const DEPTH = 7;
+    const home = new Float32Array(count * 3); // where each cube belongs
+    const pos = new Float32Array(count * 3); // where it is now
+    const vel = new Float32Array(count * 3);
+    const delay = new Float32Array(count);
+    const base = new Float32Array(count); // shade 0..1
+    cubes.forEach(([x, y, z, l], i) => {
+      home[i * 3] = x;
+      home[i * 3 + 1] = y;
+      home[i * 3 + 2] = z * DEPTH;
+      // start scattered far away; they fly in and form the face
+      const a = Math.random() * Math.PI * 2;
+      const r = 60 + Math.random() * 60;
+      pos[i * 3] = Math.cos(a) * r;
+      pos[i * 3 + 1] = Math.sin(a) * r;
+      pos[i * 3 + 2] = 40 + Math.random() * 120;
+      delay[i] = Math.random() * 1.1 + (reduceMotion ? 0 : (1 - l) * 0.5);
+      base[i] = 0.12 + l * 0.85;
+    });
+    if (reduceMotion) pos.set(home);
+
+    const faceGroup = new THREE.Group();
+    faceGroup.add(mesh);
+    scene.add(faceGroup);
+
+    // --------------------------------------------------------- holograms
+    const holos = HOLOGRAMS.map((d) => createHologram(d, scene));
+
+    // ------------------------------------------------------------ sizing
+    const resize = () => {
+      const w = mount.clientWidth;
+      const h = mount.clientHeight;
+      renderer.setSize(w, h);
+      camera.aspect = w / h;
+      // fit the face (and the holograms beside it) into view on any screen
+      const halfH = 50;
+      const halfW = w / h > 1 ? 60 : 27; // phones: face only, holograms stack
+      const fov = (camera.fov * Math.PI) / 180;
+      const distH = halfH / Math.tan(fov / 2);
+      const distW = halfW / (Math.tan(fov / 2) * camera.aspect);
+      camera.position.set(0, 0, Math.max(distH, distW));
+      camera.updateProjectionMatrix();
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    // ------------------------------------------------------------- input
+    const ndc = new THREE.Vector2(9, 9);
+    const world = new THREE.Vector3();
+    let pointerIn = false;
+    const onMove = (e) => {
+      const r = renderer.domElement.getBoundingClientRect();
+      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      pointerIn = true;
+    };
+    const onLeave = () => {
+      pointerIn = false;
+      ndc.set(9, 9);
+    };
+    // touch: tap the face to toggle the holograms
+    const onTap = (e) => {
+      if (e.pointerType === "mouse") return;
+      onMove(e);
+      hoverRef.current = !hoverRef.current;
+      setHovered(hoverRef.current);
+    };
+    const el = renderer.domElement;
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerleave", onLeave);
+    el.addEventListener("pointerdown", onTap);
+
+    // -------------------------------------------------------------- loop
+    const dummy = new THREE.Object3D();
+    const color = new THREE.Color();
+    const clock = new THREE.Clock();
+    const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    const ray = new THREE.Raycaster();
+    let raf;
+    let tilt = { x: 0, y: 0 };
+    let first = true;
+
+    const frame = () => {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+
+      // pointer in face space
+      ray.setFromCamera(ndc, camera);
+      const hit = ray.ray.intersectPlane(plane, world);
+      const px = hit ? world.x : 999;
+      const py = hit ? world.y : 999;
+
+      // over the face => holograms on (mouse). generous ellipse so they don't flicker
+      if (pointerIn && !("ontouchstart" in window)) {
+        const inside = (px / 20) ** 2 + (py / 27) ** 2 < 1;
+        const keep = hoverRef.current && (px / 62) ** 2 + (py / 52) ** 2 < 1;
+        const next = inside || keep;
+        if (next !== hoverRef.current) {
+          hoverRef.current = next;
+          setHovered(next);
+        }
+      } else if (!pointerIn && hoverRef.current && !("ontouchstart" in window)) {
+        hoverRef.current = false;
+        setHovered(false);
+      }
+
+      // gentle head turn toward the pointer
+      const tx = pointerIn ? ndc.y * -0.18 : 0;
+      const ty = pointerIn ? ndc.x * 0.28 : Math.sin(t * 0.4) * 0.08;
+      tilt.x += (tx - tilt.x) * 0.06;
+      tilt.y += (ty - tilt.y) * 0.06;
+      faceGroup.rotation.set(tilt.x, tilt.y, 0);
+
+      for (let i = 0; i < count; i++) {
+        const i3 = i * 3;
+        let hx = home[i3], hy = home[i3 + 1], hz = home[i3 + 2];
+        // cubes near the pointer lift toward the camera and glow red
+        const dx = hx - px, dy = hy - py;
+        const d2 = dx * dx + dy * dy;
+        const near = Math.max(0, 1 - d2 / 90);
+        hz += near * 7;
+        // slow breathing so the face never looks frozen
+        if (!reduceMotion) hz += Math.sin(t * 1.3 + hx * 0.4 + hy * 0.3) * 0.25;
+
+        const settle = Math.max(0, Math.min(1, (t - delay[i]) / 1.4));
+        const k = first ? 0 : 1;
+        // spring toward target once this cube's delay has passed
+        if (settle > 0) {
+          const s = 38 * settle * k + 38 * (1 - k);
+          vel[i3] += (hx - pos[i3]) * s * dt;
+          vel[i3 + 1] += (hy - pos[i3 + 1]) * s * dt;
+          vel[i3 + 2] += (hz - pos[i3 + 2]) * s * dt;
+        }
+        const damp = Math.pow(0.0009, dt);
+        vel[i3] *= damp; vel[i3 + 1] *= damp; vel[i3 + 2] *= damp;
+        pos[i3] += vel[i3] * dt; pos[i3 + 1] += vel[i3 + 1] * dt; pos[i3 + 2] += vel[i3 + 2] * dt;
+
+        dummy.position.set(pos[i3], pos[i3 + 1], pos[i3 + 2]);
+        const spin = 1 - settle;
+        dummy.rotation.set(spin * 6 + near * 0.4, spin * 5, 0);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(i, dummy.matrix);
+
+        // shade from the photo, red when the pointer is close or holograms are on
+        const g = base[i];
+        color.setRGB(g, g, g);
+        if (near > 0) color.lerp(RED, Math.min(1, near * 1.2));
+        else if (hoverRef.current) color.lerp(RED, 0.1 + 0.08 * Math.sin(t * 3 + i));
+        mesh.setColorAt(i, color);
+      }
+      first = false;
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.instanceColor.needsUpdate = true;
+
+      // holograms: fade in/out, spin, flicker, and keep their labels pinned
+      const wide = mount.clientWidth / mount.clientHeight > 1;
+      holos.forEach((h, idx) => {
+        const target = hoverRef.current ? 1 : 0;
+        h.opacity += (target - h.opacity) * Math.min(1, dt * 5);
+        h.root.visible = h.opacity > 0.01;
+        h.material.uniforms.uOpacity.value = h.opacity;
+        h.material.uniforms.uTime.value = t;
+        h.spin.rotation.y = t * 0.7 + idx * 2;
+        h.root.position.y = h.def.pos[1] + Math.sin(t * 1.5 + idx) * 0.8;
+        // on phones, stack all three smaller under the face
+        if (!wide) {
+          h.root.position.x = (idx - 1) * 17;
+          h.root.position.y = -32 + Math.sin(t * 1.5 + idx) * 0.8;
+          h.root.scale.setScalar(0.4);
+        } else {
+          h.root.position.x = h.def.pos[0];
+          h.root.scale.setScalar(1);
+        }
+        const label = labelRefs.current[idx];
+        if (label) {
+          world.set(h.root.position.x, h.root.position.y - h.def.size * (wide ? 0.62 : 0.32), 0).project(camera);
+          label.style.transform = `translate(-50%, 0) translate(${((world.x + 1) / 2) * mount.clientWidth}px, ${((1 - world.y) / 2) * mount.clientHeight}px)`;
+          label.style.opacity = String(h.opacity);
+        }
+      });
+
+      renderer.render(scene, camera);
+    };
+    frame();
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerleave", onLeave);
+      el.removeEventListener("pointerdown", onTap);
+      renderer.dispose();
+      mesh.geometry.dispose();
+      mesh.material.dispose();
+      holos.forEach((h) => h.material.dispose());
+      mount.removeChild(renderer.domElement);
+    };
+  }, [supported]);
+
+  if (!supported) {
+    return (
+      <div className="cube-face cube-face--fallback">
+        <h1>polyverge</h1>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`cube-face ${hovered ? "is-hovered" : ""}`}>
+      <div className="cube-face__stage" ref={mountRef} />
+      {HOLOGRAMS.map((h, i) => (
+        <div key={h.id} className="cube-face__label" ref={(el) => (labelRefs.current[i] = el)}>
+          <strong>{h.title}</strong>
+          <span>{h.sub}</span>
+        </div>
+      ))}
+      <h1 className="cube-face__title">polyverge</h1>
+      <p className="cube-face__hint">{hovered ? "" : "hover the face"}</p>
+    </div>
+  );
+}

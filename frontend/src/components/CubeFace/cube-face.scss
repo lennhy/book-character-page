@@ -1,0 +1,104 @@
+@use "../../styles/partials/variables" as *;
+@use "../../styles/partials/mixins" as *;
+
+.cube-face {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 55%, #1a0508 0%, $dark 60%);
+
+  &__stage {
+    position: absolute;
+    inset: 0;
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
+  }
+
+  &__title {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 11vh;
+    text-align: center;
+    font-family: "Oswald", sans-serif;
+    font-weight: 300;
+    font-size: clamp(22px, 3.4vw, 44px);
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: $light;
+    pointer-events: none;
+    margin: 0;
+    padding-left: 0.5em;
+  }
+
+  &__hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(11vh + 70px);
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: $accent;
+    pointer-events: none;
+    margin: 0;
+    animation: hint-pulse 2s ease-in-out infinite;
+  }
+
+  &__label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    pointer-events: none;
+    text-align: center;
+    width: min(260px, 40vw);
+    font-family: "Oswald", sans-serif;
+    text-transform: uppercase;
+    color: $light;
+    will-change: transform, opacity;
+
+    strong {
+      display: block;
+      font-weight: 400;
+      font-size: 15px;
+      letter-spacing: 0.08em;
+      line-height: 1.25;
+    }
+    span {
+      display: block;
+      margin-top: 4px;
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      color: $accent;
+    }
+    @include mobile {
+      width: 30vw;
+      strong { font-size: 11px; }
+      span { font-size: 9px; letter-spacing: 0.15em; }
+    }
+  }
+
+  &--fallback {
+    @include center-element;
+    h1 {
+      font-family: "Oswald", sans-serif;
+      font-weight: 300;
+      letter-spacing: 0.5em;
+      color: $light;
+      text-transform: uppercase;
+    }
+  }
+}
+
+@keyframes hint-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}

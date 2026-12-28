@@ -91,7 +91,7 @@ body {
   height: 40px;
   position: absolute;
   top: 0;
-  background-color: $light;
+  background-color: $accent;
   z-index: 8;
   transform: skew(-50deg);
 }
@@ -101,7 +101,7 @@ body {
   width: 100px;
   height: 40px;
   position: absolute;
-  background-color: $light;
+  background-color: $accent;
   bottom: 0;
   right:0px;
   z-index: 8;
