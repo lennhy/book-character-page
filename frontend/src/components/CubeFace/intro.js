@@ -1,14 +1,14 @@
 import * as THREE from "three";
 import data from "./face-scream.json";
 
-// the 3 second entrance: the head starts tilted back (you see the underside of the chin
+// the 5 second entrance: the head starts tilted back (you see the underside of the chin
 // and the nose), swings forward, faces you, screams, and closes its mouth. all of it moves on bezier curves.
 //
 // face-scream.json holds the same cube face in 8 steps from mouth closed to wide open:
 // brightness, visibility and real head depth for every cell of a 30 x 52 grid.
 // the head is only this deep during the entrance. at the end it eases into the exact
 // resting face, so swapping to the normal cubes can't be seen.
-export const INTRO_SECONDS = 3;
+export const INTRO_SECONDS = 5;
 
 const { cols: COLS, rows: ROWS, levels: LEVELS, ramp: RAMP } = data;
 const CELLS = COLS * ROWS;
@@ -37,12 +37,12 @@ const move = (from, to, ...points) => {
   const ease = bezier(...points);
   return (t) => ease((t - from) / (to - from));
 };
-const SWING = move(0.1, 1.75, 0.5, 0, 0.18, 1); // head comes down, in one continuous arc
-const OPEN = move(1.3, 1.95, 0.45, 0, 0.2, 1); // the jaw starts before the head has landed
-const CLOSE = move(2.15, 2.86, 0.5, 0, 0.3, 1);
-const SETTLE = move(2.15, 2.92, 0.45, 0, 0.35, 1); // full head depth back to the resting face
-const LIGHT = move(0.4, 1.6, 0.4, 0, 0.4, 1);
-const LAG = 0.07; // the chin trails the forehead by this many seconds, so the head flexes a little
+const SWING = move(0.15, 3.0, 0.45, 0, 0.3, 1); // head comes down, in one continuous arc
+const OPEN = move(2.3, 3.45, 0.45, 0, 0.25, 1); // the jaw starts before the head has landed
+const CLOSE = move(3.7, 4.82, 0.45, 0, 0.3, 1);
+const SETTLE = move(3.7, 4.88, 0.45, 0, 0.35, 1); // full head depth back to the resting face
+const LIGHT = move(0.7, 2.7, 0.4, 0, 0.4, 1);
+const LAG = 0.1; // the chin trails the forehead by this many seconds, so the head flexes a little
 
 const mouthAt = (t) => OPEN(t) * (1 - CLOSE(t));
 
