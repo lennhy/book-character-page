@@ -4,6 +4,9 @@ import data from "./face-cubes.json";
 import { HOLOGRAMS, createHologram } from "./holograms";
 import "./cube-face.scss";
 
+// phones, upright or sideways. keep in sync with the "phone" mixin in _mixins.scss
+const PHONE = "(max-width: 900px), (max-height: 500px) and (pointer: coarse)";
+
 
 function hasWebGL() {
   try {
@@ -83,7 +86,14 @@ export default function CubeFace() {
     scene.add(faceGroup);
 
     // --------------------------------------------------------- holograms
-    const holos = HOLOGRAMS.map((d) => createHologram(d, scene));
+    // not on phones: no avatars there, so the models aren't downloaded either
+    const phone = window.matchMedia(PHONE);
+    let holos = [];
+    const syncHolograms = () => {
+      if (!phone.matches && !holos.length) holos = HOLOGRAMS.map((d) => createHologram(d, scene));
+    };
+    syncHolograms();
+    phone.addEventListener("change", syncHolograms);
 
     // ------------------------------------------------------------ sizing
     const resize = () => {
@@ -119,10 +129,11 @@ export default function CubeFace() {
       pointerIn = false;
       ndc.set(9, 9);
     };
-    // touch: tap the face to toggle the holograms
+    // touch (tablets): tap the face to toggle the holograms
     const onTap = (e) => {
       if (e.pointerType === "mouse") return;
       onMove(e);
+      if (phone.matches) return;
       hoverRef.current = !hoverRef.current;
       setHovered(hoverRef.current);
     };
@@ -219,7 +230,7 @@ export default function CubeFace() {
       // holograms: 3d models that fade in on hover, spin slowly and bob
       const wide = mount.clientWidth / mount.clientHeight > 1;
       holos.forEach((h, idx) => {
-        const target = hoverRef.current ? 1 : 0;
+        const target = hoverRef.current && !phone.matches ? 1 : 0;
         h.opacity += (target - h.opacity) * Math.min(1, dt * 5);
         h.root.visible = h.opacity > 0.01;
         h.material.uniforms.uOpacity.value = h.opacity;
@@ -251,6 +262,7 @@ export default function CubeFace() {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
+      phone.removeEventListener("change", syncHolograms);
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerleave", onLeave);
       el.removeEventListener("pointerdown", onTap);
