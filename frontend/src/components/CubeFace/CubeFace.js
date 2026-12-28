@@ -7,6 +7,8 @@ import { INTRO_SECONDS, buildHead, createIntro, headMaterial } from "./intro";
 import "./cube-face.scss";
 
 const HOLD = [1, 0.62, 0.34, 0.14]; // how much each layer follows, from the surface inward
+const TURN = { yaw: 0.62, pitch: 0.4, speed: 7 }; // how far the head turns to face the mouse (radians), and how quickly
+const NECK = new THREE.Vector3(0, -4, 4); // the point inside the head it turns around
 const REACH = 14; // how far from the pointer cubes loosen, in cubes (the face is 30 wide)
 
 // phones, upright or sideways. keep in sync with the "phone" mixin in _mixins.scss
@@ -188,6 +190,18 @@ export default function CubeFace({ play = true }) {
       pointerIn = false;
       ndc.set(9, 9);
     };
+    // the head faces the mouse anywhere on the page, also over the nav and the holograms
+    const look = new THREE.Vector2();
+    let looking = false;
+    const onLook = (e) => {
+      if (e.pointerType === "touch") return;
+      const r = renderer.domElement.getBoundingClientRect();
+      look.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      looking = true;
+    };
+    const onLookAway = () => (looking = false); // the mouse left the window
+    window.addEventListener("pointermove", onLook);
+    document.documentElement.addEventListener("pointerleave", onLookAway);
     // tap the face to bring the holograms up, tap anywhere to put them away.
     // decided on release, so a swipe that scrolls the page doesn't count
     let down = null;
@@ -226,7 +240,11 @@ export default function CubeFace({ play = true }) {
     const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -10); // through the middle of the face, not behind it
     const ray = new THREE.Raycaster();
     let raf;
-    let tilt = { x: 0, y: 0 };
+    const aim = { x: 0, y: 0 };
+    const tilt = { x: 0, y: 0 };
+    const local = new THREE.Vector3();
+    const inverse = new THREE.Matrix4();
+    const pivot = new THREE.Vector3();
     const canHover = window.matchMedia("(hover: hover)");
     let lastWanted = 0;
     let recede = 0; // phones: 0 = face up front, 1 = face pushed back behind the holograms
@@ -275,16 +293,35 @@ export default function CubeFace({ play = true }) {
         }
       }
 
-      // gentle head turn toward the pointer
-      const tx = pointerIn ? ndc.y * -0.18 : 0;
-      const ty = pointerIn ? ndc.x * 0.28 : Math.sin(t * 0.4) * 0.08 * awake;
-      tilt.x += (tx - tilt.x) * 0.06;
-      tilt.y += (ty - tilt.y) * 0.06;
-      faceGroup.rotation.set(tilt.x, tilt.y, 0);
+      // the head turns to face the mouse. how far depends on where the mouse is from the
+      // face, not from the middle of the screen, and it levels off at TURN
+      let tx = 0;
+      let ty = Math.sin(t * 0.4) * 0.08;
+      if (looking) {
+        const halfH = camera.position.z * Math.tan((camera.fov * Math.PI) / 360);
+        const strength = reduceMotion ? 0.3 : 1;
+        ty = Math.tanh((look.x * halfH * camera.aspect) / 30) * TURN.yaw * strength;
+        tx = -Math.tanh((look.y * halfH - faceY) / 30) * TURN.pitch * strength;
+      }
+      // eased twice, so it starts and stops softly, at the same pace on any screen
+      const ease = 1 - Math.exp(-dt * TURN.speed);
+      aim.x += (tx * awake - aim.x) * ease;
+      aim.y += (ty * awake - aim.y) * ease;
+      tilt.x += (aim.x - tilt.x) * ease;
+      tilt.y += (aim.y - tilt.y) * ease;
+      faceGroup.rotation.set(tilt.x, tilt.y, -tilt.y * 0.1);
 
       // phones: the face eases back in space and dims while the holograms are up
       recede += ((hoverRef.current && phone.matches ? 1 : 0) - recede) * Math.min(1, dt * 5);
-      faceGroup.position.z = -45 * recede;
+      pivot.copy(NECK).applyEuler(faceGroup.rotation);
+      faceGroup.position.set(NECK.x - pivot.x, faceY + NECK.y - pivot.y, NECK.z - pivot.z - 45 * recede);
+
+      // where the mouse is on the turned head, so the cubes loosen right under it
+      faceGroup.updateMatrixWorld();
+      ray.ray.applyMatrix4(inverse.copy(faceGroup.matrixWorld).invert());
+      const touch = pointerIn && ray.ray.intersectPlane(plane, local);
+      const fx = touch ? local.x : 999;
+      const fy = touch ? local.y : 999;
       mesh.material.color.setScalar(1 - 0.78 * recede);
 
       for (let i = 0; i < count; i++) {
@@ -292,7 +329,7 @@ export default function CubeFace({ play = true }) {
         let hx = home[i3], hy = home[i3 + 1], hz = home[i3 + 2];
         // cubes near the pointer loosen: even gaps open between them and they swell
         // forward a little, but they keep their order so the face always holds together
-        const dx = hx - px, dy = hy - py;
+        const dx = hx - fx, dy = hy - fy;
         const d2 = dx * dx + dy * dy;
         const near = Math.max(0, 1 - d2 / (REACH * REACH));
         // the layers under the surface follow less and less, and the core stays put,
@@ -387,6 +424,8 @@ export default function CubeFace({ play = true }) {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", onLook);
+      document.documentElement.removeEventListener("pointerleave", onLookAway);
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerleave", onLeave);
       el.removeEventListener("pointerdown", onDown);
