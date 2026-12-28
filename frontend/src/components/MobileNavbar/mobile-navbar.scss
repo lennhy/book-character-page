@@ -28,6 +28,7 @@
 // the word "menu" shrinks away while the x spins in where it was, and back again
 .hamburger-word {
   font-family: $font;
+  font-weight: 400; // same weight as "home" on the other side
   font-size: 28px;
   line-height: 1;
   letter-spacing: 0.06em;

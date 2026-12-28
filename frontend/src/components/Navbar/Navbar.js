@@ -1,8 +1,9 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import "./navbar.scss";
 import logo from '../../assets/polyverge-logo.png';
 
 const Navbar = () => {
+  const onLanding = useLocation().pathname === "/";
   const addSubNav = () =>{
     // if (location.pathname !== '/'){
     return(
@@ -26,7 +27,12 @@ const Navbar = () => {
     <>
       <nav className="navigation">
         <div className="left">
-          <NavLink id="logo" to="/"> <img src={logo} className="" alt="logo"/> </NavLink>
+          {/* the logo shows on the landing page; everywhere else it's a clear way back */}
+          {onLanding ? (
+            <NavLink id="logo" to="/"> <img src={logo} className="" alt="polyverge"/> </NavLink>
+          ) : (
+            <NavLink className="nav-links nav-home" to="/">Home</NavLink>
+          )}
           {addSubNav()}
           <NavLink className="nav-links" to="/newsletter">Newsletter</NavLink>
         </div>
