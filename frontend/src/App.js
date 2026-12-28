@@ -5,6 +5,7 @@ import Footer from "./components/Footer/Footer";
 import Navbar from "./components/Navbar/Navbar";
 import HomeGallery from "./components/HomeGallery/HomeGallery";
 import MobileMenu from "./components/MobileNavbar/MobileMenu";
+import LoadingHologram from "./components/LoadingHologram/LoadingHologram";
 import VideoPage from "./components/VideoPage/VideoPage";
 import IllustrationsPage from "./Pages/IllustrationsPage";
 import MailchimpForm from "./components/MailchimpForm/MailchimpForm";
@@ -23,30 +24,40 @@ function shouldShowIntro() {
   }
 }
 
+const MIN_SHOW = 2200; // the hologram spins for at least this long (ms)
+const MAX_SHOW = 6000; // and never blocks the site longer than this
+
 function App() {
   const [loading, setLoading] = useState(shouldShowIntro);
+  const [leaving, setLeaving] = useState(false);
+  const [modelReady, setModelReady] = useState(false);
+  const [minElapsed, setMinElapsed] = useState(false);
 
+  // minimum and maximum time on screen
   useEffect(() => {
     if (!loading) return;
-    const timer = setTimeout(() => {
+    const min = setTimeout(() => setMinElapsed(true), MIN_SHOW);
+    const max = setTimeout(() => { setModelReady(true); setMinElapsed(true); }, MAX_SHOW);
+    return () => { clearTimeout(min); clearTimeout(max); };
+  }, [loading]);
+
+  // when the model is ready and the minimum time has passed: fade out, then remove
+  useEffect(() => {
+    if (!loading || !(modelReady && minElapsed)) return;
+    setLeaving(true);
+    const done = setTimeout(() => {
       try {
         sessionStorage.setItem(INTRO_KEY, "1");
       } catch {}
       setLoading(false);
-    }, 2000);
-    return () => clearTimeout(timer);
-  }, [loading]);
+    }, 450);
+    return () => clearTimeout(done);
+  }, [loading, modelReady, minElapsed]);
 
   return (
     <div className="App">
       <BrowserRouter>
-        {loading && (
-          <div className="loading">
-            <div className="loading__load-ruler"></div>
-            <div className="loading-text">polyverge</div>
-            <div className="loading__load-ruler--2"></div>
-          </div>
-        )}
+        {loading && <LoadingHologram leaving={leaving} onReady={() => setModelReady(true)} />}
 
         <Navbar />
         <MobileMenu />
