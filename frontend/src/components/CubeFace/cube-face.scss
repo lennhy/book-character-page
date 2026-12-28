@@ -85,7 +85,18 @@
     pointer-events: none;
     margin: 0;
     animation: hint-pulse 2s ease-in-out infinite;
-    @include phone { display: none; }
+    &-phone { display: none; }
+    @include phone {
+      left: 0;
+      right: 0;
+      bottom: auto;
+      top: calc(var(--head-top, 25vh) - 22px);
+      transform: translateY(-100%);
+      text-align: center;
+      text-indent: 0.3em; // evens out the letter spacing after the last letter
+      &-phone { display: inline; }
+      &-desktop { display: none; }
+    }
   }
 
   &__label {
