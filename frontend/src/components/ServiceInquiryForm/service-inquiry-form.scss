@@ -4,7 +4,7 @@
 // contact: a rounded dark card, picture on the left, quiet filled fields on the right
 .postcard-page .page-shell__content { align-items: center; }
 
-$brush: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 18' preserveAspectRatio='none'><path d='M2 10 C50 4 120 12 220 6 C255 4 280 5 298 4 L298 7 C260 9 200 14 130 13 C70 12 30 16 2 14 Z' fill='%23e0232f'/></svg>");
+$brush: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 18' preserveAspectRatio='none'><path d='M2 10 C50 4 120 12 220 6 C255 4 280 5 298 4 L298 7 C260 9 200 14 130 13 C70 12 30 16 2 14 Z' fill='%236c9bd1'/></svg>");
 
 .postcard {
   width: 100%;
@@ -54,7 +54,7 @@ $brush: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' vie
       width: 100%;
       box-sizing: border-box;
       &::placeholder { color: rgba(255, 255, 255, 0.32); }
-      &:focus { outline: none; background: rgba(255, 255, 255, 0.1); border-color: $accent; box-shadow: 0 0 0 3px rgba(224, 35, 47, 0.18); }
+      &:focus { outline: none; background: rgba(255, 255, 255, 0.1); border-color: $accent; box-shadow: 0 0 0 3px rgba(108, 155, 209, 0.18); }
     }
     select option { background: $dark; }
     textarea { min-height: 110px; resize: vertical; }
@@ -101,7 +101,7 @@ $brush: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' vie
     cursor: pointer;
     box-shadow: 0 8px 28px rgba(255, 255, 255, 0.12);
     transition: background 0.2s, color 0.2s, transform 0.15s, box-shadow 0.2s;
-    &:hover { background: $accent; color: #fff; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(224, 35, 47, 0.35); }
+    &:hover { background: $accent; color: #fff; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(108, 155, 209, 0.35); }
     &:disabled { opacity: 0.6; cursor: wait; }
   }
   &__error { color: #ff8a8f; font-family: $font; font-size: 18px; letter-spacing: 0.05em; margin: 0; }
