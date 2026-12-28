@@ -58,7 +58,7 @@
     }
     &:hover img,
     &:focus-visible img { transform: scale(1.05); }
-    &:focus-visible { outline: 2px solid $accent; outline-offset: -4px; }
+    &:focus-visible { outline: 2px solid $accent-text; outline-offset: -4px; }
   }
 
   &__shade {
@@ -92,7 +92,7 @@
     @include center-element;
     transition: background 0.25s, border-color 0.25s, color 0.25s;
   }
-  &__button:hover &__icon { background: $accent; border-color: $accent; color: $dark; }
+  &__button:hover &__icon { background: $accent-text; border-color: $accent-text; color: $light; }
 }
 
 // description panel: big title on the left, text on the right, switches as you hover a card
