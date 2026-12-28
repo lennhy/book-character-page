@@ -21,9 +21,12 @@ const MobileNavbar = ({ open, toggle }) => {
         <NavLink to="/illustrations" onClick={toggle} tabIndex={tab}>Art</NavLink>
         <NavLink to="/newsletter" onClick={toggle} tabIndex={tab}>Newsletter</NavLink>
       </div>
-      <NavLink to="/serviceinquiry" className="mobile-cta" onClick={toggle} tabIndex={tab}>
-        Get In Touch
-      </NavLink>
+      <div className="mobile-navigation__cta">
+        <p>Start your video campaign</p>
+        <NavLink to="/serviceinquiry" className="mobile-cta" onClick={toggle} tabIndex={tab}>
+          Let's Work Together
+        </NavLink>
+      </div>
     </nav>
   );
 };
