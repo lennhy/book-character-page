@@ -216,27 +216,28 @@ export default function CubeFace() {
       mesh.instanceMatrix.needsUpdate = true;
       mesh.instanceColor.needsUpdate = true;
 
-      // holograms: tv screens that fade in on hover and bob gently beside the face
+      // holograms: 3d models that fade in on hover, spin slowly and bob
       const wide = mount.clientWidth / mount.clientHeight > 1;
-      const k = wide ? 1 : 0.4;
       holos.forEach((h, idx) => {
         const target = hoverRef.current ? 1 : 0;
         h.opacity += (target - h.opacity) * Math.min(1, dt * 5);
         h.root.visible = h.opacity > 0.01;
-        h.materials.forEach((m) => {
-          m.uniforms.uOpacity.value = h.opacity;
-          if (m.uniforms.uTime) m.uniforms.uTime.value = t;
-        });
-        const bob = Math.sin(t * 1.5 + idx) * 0.8;
+        h.material.uniforms.uOpacity.value = h.opacity;
+        h.material.uniforms.uTime.value = t;
+        h.spin.rotation.y = t * 0.7 + idx * 2;
+        h.root.position.y = h.def.pos[1] + Math.sin(t * 1.5 + idx) * 0.8;
         // on phones, stack all three smaller under the face
-        const px = wide ? h.def.pos[0] : (idx - 1) * 17;
-        const py = wide ? h.def.pos[1] + bob : -16 + bob;
-        h.root.position.set(px, py, 0);
-        h.root.scale.setScalar(k);
-        h.root.quaternion.copy(camera.quaternion);
+        if (!wide) {
+          h.root.position.x = (idx - 1) * 17;
+          h.root.position.y = -16 + Math.sin(t * 1.5 + idx) * 0.8;
+          h.root.scale.setScalar(0.4);
+        } else {
+          h.root.position.x = h.def.pos[0];
+          h.root.scale.setScalar(1);
+        }
         const label = labelRefs.current[idx];
         if (label) {
-          world.set(px, py - (h.height / 2) * k - 1.2, 0).project(camera);
+          world.set(h.root.position.x, h.root.position.y - h.def.size * (wide ? 0.62 : 0.32), 0).project(camera);
           label.style.transform = `translate(-50%, 0) translate(${((world.x + 1) / 2) * mount.clientWidth}px, ${((1 - world.y) / 2) * mount.clientHeight}px)`;
           label.style.opacity = String(h.opacity);
           label.style.zIndex = "";
@@ -256,7 +257,7 @@ export default function CubeFace() {
       renderer.dispose();
       mesh.geometry.dispose();
       mesh.material.dispose();
-      holos.forEach((h) => h.dispose());
+      holos.forEach((h) => h.material.dispose());
       mount.removeChild(renderer.domElement);
     };
   }, [supported]);
