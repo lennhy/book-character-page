@@ -47,6 +47,7 @@
     background: #111;
     cursor: pointer;
     overflow: hidden;
+    transition: box-shadow 0.35s ease;
 
     img {
       position: absolute;
@@ -59,6 +60,11 @@
     &:hover img,
     &:focus-visible img { transform: scale(1.05); }
     &:focus-visible { outline: 2px solid $accent-text; outline-offset: -4px; }
+    // red glow around the card on hover
+    &:not(.work-card__button--soon):hover,
+    &:not(.work-card__button--soon):focus-visible {
+      box-shadow: 0 0 26px rgba(224, 35, 47, 0.6), 0 0 64px rgba(224, 35, 47, 0.28);
+    }
   }
 
   &__shade {
