@@ -65,94 +65,45 @@ form.mc__form {
 }
 
 .newsletter-container .formkit-form {
-  width: 100% !important;
-  max-width: 1120px !important;
+  max-width: 100% !important;
   margin: 0 auto !important;
-  padding: 14px !important;
-  border: 0 !important;
   border-radius: 22px !important;
   overflow: hidden;
-  background: linear-gradient(135deg, #2a2a2c 0%, #0b0b0c 55%, #050505 100%) !important;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.06) !important;
-  text-align: left !important;
-  color: #e8e8ea !important;
 
-  // two columns: picture | form
-  > [data-style="clean"],
-  [data-style="clean"] {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 !important;
-    padding: 0 !important;
-    min-width: 0;
-    max-width: 100%;
-  }
-  .formkit-alert { grid-column: 1 / -1; margin: 0 0 8px !important; }
-  .formkit-alert:empty { display: none !important; }
-
-  [data-element="column"],
-  .formkit-column {
-    min-width: 0;
-    max-width: 100% !important;
-    width: auto !important;
-    margin: 0 !important;
-    float: none !important;
-    background: transparent !important;
-  }
-
-  // the picture fills its half and gets rounded corners
+  // Kit's own layout, background and image are left alone; only keep them inside the page
   img,
   picture,
   video {
-    display: block;
-    width: 100% !important;
     max-width: 100% !important;
-    height: 100% !important;
-    min-height: 420px;
-    object-fit: cover;
-    border-radius: 14px !important;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    height: auto !important;
+    object-fit: contain;
+  }
+  [data-style="clean"],
+  [data-element="column"] {
+    min-width: 0;
+    max-width: 100%;
   }
 
-  // text side
-  [data-element="column"]:last-child,
-  .formkit-column:last-child {
-    padding: 34px 48px 30px !important;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 16px;
-  }
   .formkit-header,
   .formkit-header * {
-    text-align: left !important;
     color: #e0232f !important;
     font-weight: 400 !important;
     letter-spacing: 0.02em !important;
-    line-height: 1 !important;
     text-transform: uppercase;
   }
-  .formkit-header h1,
-  .formkit-header h2 { font-size: clamp(44px, 5vw, 66px) !important; margin: 0 !important; }
   .formkit-subheader,
   .formkit-subheader *,
   .formkit-guarantee,
   .formkit-guarantee * {
-    text-align: left !important;
     color: #d6d6d9 !important;
-    font-size: 21px !important;
-    line-height: 1.35 !important;
     letter-spacing: 0.06em !important;
     text-transform: uppercase;
   }
-  .formkit-guarantee { font-size: 17px !important; color: #8d8d93 !important; }
+  .formkit-guarantee, .formkit-guarantee * { color: #8d8d93 !important; }
 
   // fields
-  .formkit-fields { margin: 0 !important; display: flex; flex-direction: column; gap: 14px; }
-  .formkit-field { margin: 0 !important; min-width: 0 !important; flex: none !important; width: 100%; }
   .formkit-input {
-    width: 100% !important;
-    margin: 0 !important;
     padding: 12px 16px !important;
     font-size: 21px !important;
     letter-spacing: 0.04em;
@@ -174,8 +125,6 @@ form.mc__form {
 
   // button: white, turns red on hover
   .formkit-submit {
-    width: 100% !important;
-    margin: 8px 0 0 !important;
     border-radius: 4px !important;
     background: #fff !important;
     color: #0b0b0c !important;
@@ -199,8 +148,4 @@ form.mc__form {
       width: 90%;
       padding: 50px;
     }
-    .newsletter-container .formkit-form [data-style="clean"] { grid-template-columns: 1fr; }
-    .newsletter-container .formkit-form img { min-height: 220px; height: 220px !important; }
-    .newsletter-container .formkit-form [data-element="column"]:last-child,
-    .newsletter-container .formkit-form .formkit-column:last-child { padding: 26px 20px 22px !important; }
   }
