@@ -527,7 +527,6 @@ export default function CubeFace({ play = true }) {
       <h1 className="cube-face__title" aria-label="polyverge">polyverge</h1>
       <div className="cube-face__intro">
         <p>provocative and visceral storytelling.</p>
-        <a href="https://www.youtube.com/@Polyverge" target="_blank" rel="noopener noreferrer">watch my films</a>
       </div>
       <p className="cube-face__hint" ref={hintRef}>
         {hovered && "drag to spin"}
