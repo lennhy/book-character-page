@@ -51,20 +51,7 @@
     font-family: $font;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    p { margin: 0 0 8px; font-size: clamp(18px, 1.6vw, 26px); }
-    a {
-      color: $light;
-      font-size: clamp(24px, 2.4vw, 38px);
-      text-decoration: none;
-      border-bottom: 2px solid $light;
-      padding-bottom: 2px;
-      transition: color 0.2s, border-color 0.2s;
-      &:hover { color: $accent-text; border-color: $accent-text; }
-    }
-    @include phone {
-      p { margin: 0; }
-      a { display: none; }
-    }
+    p { margin: 0; font-size: clamp(18px, 1.6vw, 26px); }
     // upright phones: centred under the face (sideways it would cover the face)
     @media (max-width: $mobile-breakpoint) and (orientation: portrait) {
       left: 0;

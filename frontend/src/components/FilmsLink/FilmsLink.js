@@ -8,11 +8,11 @@ export default function FilmsLink({ className = "", ...rest }) {
       href="https://www.youtube.com/@Polyverge"
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Films and Series on YouTube, opens in a new tab"
+      aria-label="Watch my films on YouTube, opens in a new tab"
       {...rest}
     >
       <span className="films-link__name">
-        Films and Series
+        Watch my films
         <svg className="films-link__arrow" viewBox="0 0 12 12" aria-hidden="true">
           <path d="M2 10 L10 2 M3.5 2 H10 V8.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
         </svg>
