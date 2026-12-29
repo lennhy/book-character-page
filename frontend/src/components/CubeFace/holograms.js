@@ -31,16 +31,19 @@ export function makeHologramMaterial(color = "#6c9bd1") {
       varying vec3 vNormal; varying vec3 vWorld; varying vec3 vView;
       void main(){
         float fres = pow(1.0 - abs(dot(normalize(vNormal), normalize(vView))), 2.0);
-        float scan = 0.55 + 0.45 * sin(vWorld.y * 5.0 - uTime * 3.0);
+        float scan = 0.72 + 0.28 * sin(vWorld.y * 8.0 - uTime * 3.0);
         float fine = 0.8 + 0.2 * sin(vWorld.y * 60.0);
         float flick = 0.9 + 0.1 * sin(uTime * 37.0) * sin(uTime * 11.0);
-        float a = (0.18 + fres * 0.9) * scan * fine * flick * uOpacity;
+        float a = (0.32 + fres * 1.2) * scan * fine * flick * uOpacity;
         gl_FragColor = vec4(uColor * (0.7 + fres), a);
       }`,
   });
 }
 
 // each id matches a video id in VideoPage.jsx: clicking the hologram opens that video
+// orbit: they circle the head like planets round the sun. wide / tall = how far out the path goes
+// sideways, up-down and front-back on wide and upright screens.
+// start = where on it they begin (radians, 1.57 = right in front). seconds = one lap, slower further out
 // files are compact web copies of the original hf_*.glb models in the same folder
 export const HOLOGRAMS = [
   {
@@ -48,26 +51,41 @@ export const HOLOGRAMS = [
     title: "Live Action Footage with AI VFX Composite",
     sub: "live action + ai vfx",
     file: "/models/vfx.glb",
-    pos: [-29, 19, 0],
-    size: 14,
+    size: 7,
+    orbit: { wide: [29, 5.5, 31], tall: [21, 5, 28], start: 3.1, seconds: 18 },
   },
   {
     id: "films",
     title: "Short Live Action Films",
     sub: "sci-fi, fantasy, action",
     file: "/models/films.glb",
-    pos: [29, 25, 0],
-    size: 14,
+    size: 7,
+    orbit: { wide: [36, 7, 36], tall: [25.5, 7, 32], start: 0.1, seconds: 22 },
   },
   {
     id: "titles",
     title: "AI 3D Title Sequences",
     sub: "werewolf statue",
     file: "/models/titles.glb",
-    pos: [29, 5, 0],
-    size: 12,
+    size: 6,
+    orbit: { wide: [43, 8.5, 41], tall: [30, 9, 36], start: 1.4, seconds: 27 },
   },
 ];
+
+// the thin line a hologram travels along
+export function createRing(scene) {
+  const points = Array.from({ length: 180 }, (_, i) => {
+    const a = (i / 180) * Math.PI * 2;
+    return new THREE.Vector3(Math.cos(a), -Math.sin(a), Math.sin(a));
+  });
+  const ring = new THREE.LineLoop(
+    new THREE.BufferGeometry().setFromPoints(points),
+    new THREE.LineBasicMaterial({ color: 0x8fb4dc, transparent: true, opacity: 0, depthWrite: false })
+  );
+  ring.frustumCulled = false;
+  scene.add(ring);
+  return ring;
+}
 
 // fits any model into a box of `size` units and centres it
 function fit(object, size) {
@@ -86,13 +104,12 @@ function fit(object, size) {
 export function createHologram(def, scene, onReady) {
   const material = makeHologramMaterial();
   const root = new THREE.Group();
-  root.position.set(...def.pos);
   root.visible = false;
   const spin = new THREE.Group();
   root.add(spin);
 
   // ratio: how tall the model is next to the box it's fitted into. shown: 0..1 fade in
-  const holo = { def, root, spin, material, opacity: 0, ratio: 1, ready: false, shown: 0 };
+  const holo = { def, root, spin, material, opacity: 0, ratio: 1, angle: def.orbit.start, labelShown: 0, ready: false, shown: 0 };
 
   loadModel(def.file)
     .then((obj) => {

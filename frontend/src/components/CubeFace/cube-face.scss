@@ -107,7 +107,10 @@
     opacity: 0;
     pointer-events: none;
     text-align: center;
-    width: min(240px, 40vw);
+    width: 170px;
+    transform-origin: 50% 100%;
+    text-wrap: balance;
+    text-shadow: 0 0 10px $dark, 0 0 4px $dark, 0 0 2px $dark; // stays readable in front of the face
     font-family: $font;
     text-transform: uppercase;
     color: $light;
@@ -115,51 +118,35 @@
     text-decoration: none;
     -webkit-tap-highlight-color: transparent;
 
-    // clickable area over the model that floats above the label
+    // clickable area over the model that floats below the label
     &::before {
       content: "";
       position: absolute;
       left: 0;
       right: 0;
-      bottom: 100%;
+      top: 100%;
       height: var(--hit, 0);
     }
     strong { transition: color 0.2s; }
     &:focus-visible strong { color: $accent-text; }
-    @include mouse {
-      &:hover strong { color: $accent-text; }
-    }
+    &.is-held strong { color: $accent-text; } // pointed at, not just drifting under the mouse
     &:focus-visible { outline: 2px solid $accent; outline-offset: 4px; }
 
     strong {
       display: block;
       font-weight: 400;
-      font-size: 22px;
+      font-size: 17px;
       letter-spacing: 0.08em;
-      line-height: 1.25;
+      line-height: 1.15;
     }
     span {
       display: block;
-      margin-top: 4px;
-      font-size: 16px;
-      letter-spacing: 0.3em;
+      margin-top: 3px;
+      font-size: 13px;
+      letter-spacing: 0.2em;
       color: $accent-text;
     }
-    @include phone {
-      width: min(300px, 31vw);
-      text-wrap: balance;
-      text-shadow: 0 0 12px $dark, 0 0 4px $dark;
-      strong { font-size: 20px; line-height: 1.1; }
-      span { font-size: 15px; letter-spacing: 0.2em; }
-    }
-    @media (max-width: $mobile-breakpoint) and (orientation: portrait) {
-      width: min(340px, 88vw);
-      strong { font-size: 24px; }
-      @media (max-height: 700px) {
-        strong { font-size: 19px; }
-        span { font-size: 13px; margin-top: 2px; }
-      }
-    }
+    @include phone { width: 150px; }
   }
 
   // only clickable while they are showing
