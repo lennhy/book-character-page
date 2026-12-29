@@ -1,0 +1,45 @@
+@use "../../styles/partials/mixins" as *;
+@use "../../styles/partials/variables" as *;
+
+.films-link {
+  &__name { display: inline-flex; align-items: center; gap: 0.4em; white-space: nowrap; }
+  &__arrow { width: 0.6em; height: 0.6em; flex: none; }
+  &__where { display: block; opacity: 0.65; }
+}
+
+// desktop: beside the button, on the other side from the page links
+.navigation a.nav-links.films-link {
+  position: relative;
+  margin-right: clamp(10px, 1.4vw, 22px);
+  // hangs just under the name, so the name stays level with the other links
+  .films-link__where {
+    position: absolute;
+    left: 10px;
+    top: calc(100% - 9px);
+    font-size: 13px;
+    line-height: 1;
+    letter-spacing: 0.14em;
+    color: $grey;
+    opacity: 1;
+    transition: top 0.2s;
+  }
+  // steps out from under the white hover box
+  @include mouse {
+    &:hover .films-link__where { top: calc(100% + 5px); }
+  }
+}
+
+// phones: its own row, under the pages
+@include mobile {
+  .mobile-navigation a.films-link {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: clamp(26px, 7.6vw, 36px);
+    padding: 10px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.25);
+    border-bottom-color: rgba(255, 255, 255, 0.25);
+    .films-link__where { font-size: 18px; letter-spacing: 0.1em; white-space: nowrap; }
+  }
+}
