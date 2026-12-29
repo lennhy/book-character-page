@@ -65,7 +65,7 @@ export const HOLOGRAMS = [
   {
     id: "titles",
     title: "AI 3D Title Sequences",
-    sub: "werewolf statue",
+    sub: "brand events, short films, shows",
     file: "/models/titles.glb",
     size: 6,
     orbit: { wide: [43, 8.5, 41], tall: [30, 9, 36], start: 1.4, seconds: 27 },
