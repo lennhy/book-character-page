@@ -36,6 +36,7 @@ export default function CubeFace({ play = true }) {
   const onHoloRef = useRef(false); // mouse is over one of the hologram links
   const holdRef = useRef(false); // ...because it was moved there, so the orbits wait for the click
   const openedAt = useRef(0);
+  const spunAt = useRef(0); // when the rings were last dragged, so letting go doesn't count as a click
 
   useEffect(() => {
     if (!supported) return;
@@ -166,6 +167,48 @@ export default function CubeFace({ play = true }) {
     const onLookAway = () => (looking = false); // the mouse left the window
     window.addEventListener("pointermove", onLook);
     document.documentElement.addEventListener("pointerleave", onLookAway);
+    // drag sideways to spin the rings. the holograms in front follow the mouse or finger,
+    // and they keep some speed when let go
+    let grab = null;
+    let push = 0; // speed left from a drag, radians a second
+    let perRadian = 300; // pixels of drag for one radian, set by the size of the rings
+    const spin = (angle) => holos.forEach((h) => (h.angle += angle));
+    const onGrab = (e) => {
+      const link = e.target.closest?.(".cube-face__label");
+      if (!hoverRef.current || e.button || !(link || e.target === renderer.domElement)) return;
+      // grabbed one that is on the far side: that one follows the mouse instead
+      const held = link && holos[labelRefs.current.indexOf(link)];
+      push = 0;
+      grab = { id: e.pointerId, from: e.clientX, x: e.clientX, at: e.timeStamp, sign: held && Math.sin(held.angle) < 0 ? 1 : -1, on: false };
+    };
+    const onDrag = (e) => {
+      if (!grab || e.pointerId !== grab.id) return;
+      if (!grab.on) {
+        if (Math.abs(e.clientX - grab.from) < 7) return;
+        grab.on = true;
+        grab.x = e.clientX;
+        mount.parentNode.classList.add("is-dragging");
+      }
+      const angle = (grab.sign * (e.clientX - grab.x)) / perRadian;
+      const seconds = Math.max(0.004, (e.timeStamp - grab.at) / 1000);
+      spin(angle);
+      push += (Math.max(-7, Math.min(7, angle / seconds)) - push) * 0.4;
+      grab.x = e.clientX;
+      grab.at = e.timeStamp;
+    };
+    const onRelease = (e) => {
+      if (!grab || e.pointerId !== grab.id) return;
+      if (grab.on) {
+        spunAt.current = Date.now();
+        if (reduceMotion || e.timeStamp - grab.at > 90) push = 0; // held still before letting go
+      }
+      grab = null;
+      mount.parentNode.classList.remove("is-dragging");
+    };
+    window.addEventListener("pointerdown", onGrab);
+    window.addEventListener("pointermove", onDrag);
+    window.addEventListener("pointerup", onRelease);
+    window.addEventListener("pointercancel", onRelease);
     // tap the face to bring the holograms up, tap anywhere to put them away.
     // decided on release, so a swipe that scrolls the page doesn't count
     let down = null;
@@ -176,7 +219,7 @@ export default function CubeFace({ play = true }) {
     const onUp = (e) => {
       const start = down;
       down = null;
-      if (intro) return; // not until the entrance is done
+      if (intro || grab?.on) return; // not until the entrance is done, and not after a drag
       if (!start || Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) return;
       if (e.pointerType === "mouse" && !phone.matches) return; // desktop uses hover
       onMove(e);
@@ -249,7 +292,7 @@ export default function CubeFace({ play = true }) {
       // it can cross the gap between the face and a hologram to click it
       if (!phone.matches && canHover.matches) {
         const inside = pointerIn && (px / 17) ** 2 + (py / 24) ** 2 < 1;
-        const keep = hoverRef.current && (onHoloRef.current || (pointerIn && (px / 18.5) ** 2 + (py / 25.5) ** 2 < 1));
+        const keep = hoverRef.current && (onHoloRef.current || grab?.on || (pointerIn && ((px / 18.5) ** 2 + (py / 25.5) ** 2 < 1 || (px / 48) ** 2 + ((py - 13) / 14) ** 2 < 1))); // the face or the rings
         if (inside || keep) lastWanted = t;
         const next = inside || keep || (hoverRef.current && t - lastWanted < 1);
         if (next !== hoverRef.current) {
@@ -344,7 +387,13 @@ export default function CubeFace({ play = true }) {
       const w = mount.clientWidth;
       const hgt = mount.clientHeight;
       const wide = w / hgt > 1;
-      flow += ((holdRef.current ? 0 : 1) - flow) * Math.min(1, dt * 7);
+      flow += ((holdRef.current || grab ? 0 : 1) - flow) * Math.min(1, dt * 7);
+      perRadian = (hgt / (2 * Math.tan((camera.fov * Math.PI) / 360)) / camera.position.z) * (wide ? 36 : 25.5);
+      if (!grab && push) {
+        spin(push * dt);
+        push *= Math.exp(-dt * 2.2);
+        if (Math.abs(push) < 0.02) push = 0;
+      }
       // level rings around the top of the head, above the ears
       centre.set(0, faceY + 13, -7 - 45 * recede);
       const px1 = hgt / (2 * Math.tan((camera.fov * Math.PI) / 360)); // pixels per unit, one unit away
@@ -415,6 +464,10 @@ export default function CubeFace({ play = true }) {
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onLook);
       document.documentElement.removeEventListener("pointerleave", onLookAway);
+      window.removeEventListener("pointerdown", onGrab);
+      window.removeEventListener("pointermove", onDrag);
+      window.removeEventListener("pointerup", onRelease);
+      window.removeEventListener("pointercancel", onRelease);
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerleave", onLeave);
       el.removeEventListener("pointerdown", onDown);
@@ -464,7 +517,8 @@ export default function CubeFace({ play = true }) {
             e.currentTarget.classList.remove("is-held");
           }}
           // the tap that brings them up must not also press the hologram under the finger
-          onClick={(e) => Date.now() - openedAt.current < 400 && e.preventDefault()}
+          // and letting go after a drag isn't a click either
+          onClick={(e) => (Date.now() - openedAt.current < 400 || Date.now() - spunAt.current < 250) && e.preventDefault()}
         >
           <strong>{h.title}</strong>
           <span>{h.sub}</span>
@@ -476,6 +530,7 @@ export default function CubeFace({ play = true }) {
         <a href="https://www.youtube.com/@Polyverge" target="_blank" rel="noopener noreferrer">watch my films</a>
       </div>
       <p className="cube-face__hint" ref={hintRef}>
+        {hovered && "drag to spin"}
         {!hovered && !entering && (
           <>
             <span className="cube-face__hint-desktop">hover the face</span>
