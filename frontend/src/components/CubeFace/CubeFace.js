@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import * as THREE from "three";
-import data from "./face-cubes.json";
-import { HOLOGRAMS, createHologram } from "./holograms";
-import { INTRO_SECONDS, buildHead, createIntro, headMaterial } from "./intro";
+import { HOLOGRAMS, createHologram, createRing } from "./holograms";
+import { INTRO_SECONDS, buildHead, createIntro, headMaterial, cubeGeometry } from "./intro";
 import "./cube-face.scss";
 
 const HOLD = [1, 0.62, 0.34, 0.14]; // how much each layer follows, from the surface inward
 const TURN = { yaw: 0.62, pitch: 0.4, speed: 7 }; // how far the head turns to face the mouse (radians), and how quickly
-const NECK = new THREE.Vector3(0, -4, 4); // the point inside the head it turns around
+const NECK = new THREE.Vector3(0, -4, -5); // the point inside the head it turns around
 const REACH = 14; // how far from the pointer cubes loosen, in cubes (the face is 30 wide)
 
 // phones, upright or sideways. keep in sync with the "phone" mixin in _mixins.scss
@@ -30,12 +29,12 @@ export default function CubeFace({ play = true }) {
   const [entering, setEntering] = useState(true); // the entrance is still playing
   const mountRef = useRef(null);
   const labelRefs = useRef([]);
-  const introRef = useRef(null);
   const hintRef = useRef(null);
   const [supported] = useState(hasWebGL);
   const [hovered, setHovered] = useState(false);
   const hoverRef = useRef(false);
   const onHoloRef = useRef(false); // mouse is over one of the hologram links
+  const holdRef = useRef(false); // ...because it was moved there, so the orbits wait for the click
   const openedAt = useRef(0);
 
   useEffect(() => {
@@ -67,11 +66,10 @@ export default function CubeFace({ play = true }) {
     scene.add(rim);
 
     // ------------------------------------------------------------- cubes
-    const head = buildHead(data.cubes); // a solid head, not a mask: about 9 cubes deep
-    const cubes = head.rest;
+    const cubes = buildHead(); // the whole head, measured from photos
     const count = cubes.length;
     const mesh = new THREE.InstancedMesh(
-      new THREE.BoxGeometry(0.95, 0.95, 0.95),
+      cubeGeometry(),
       headMaterial(),
       count
     );
@@ -100,7 +98,7 @@ export default function CubeFace({ play = true }) {
     scene.add(faceGroup);
 
     // the entrance has its own cubes; the normal face takes over when it ends
-    let intro = reduceMotion ? null : createIntro(head, scene);
+    let intro = reduceMotion ? null : createIntro(cubes, scene);
     let introStart = 0;
     let awake = reduceMotion ? 1 : 0; // eases the idle movement in after the entrance
     faceGroup.visible = !intro;
@@ -108,48 +106,8 @@ export default function CubeFace({ play = true }) {
 
     // --------------------------------------------------------- holograms
     const phone = window.matchMedia(PHONE);
-    const holos = HOLOGRAMS.map((d) => createHologram(d, scene, () => layoutPhone()));
-
-    // phones: where each hologram floats once the face is tapped. worked out in pixels
-    // from the real label sizes, so the stack fills the free space on any phone.
-    let slots = [];
-    const layoutPhone = () => {
-      const w = mount.clientWidth;
-      const h = mount.clientHeight;
-      const unit = (2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360)) / h; // px -> world
-      const labels = holos.map((_, i) => labelRefs.current[i]?.offsetHeight || 0);
-      const ratios = holos.map((o) => o.ratio);
-      const NAV = 72, UNDER = 10; // below the nav; between a model and its label
-      const slot = (x, top, size, i) => {
-        const height = size * ratios[i];
-        return {
-          x: (x - w / 2) * unit,
-          y: (h / 2 - (top + height / 2)) * unit,
-          scale: (size * unit) / holos[i].def.size,
-          drop: (height / 2 + UNDER) * unit, // centre of the model down to its label
-        };
-      };
-      if (h >= w) {
-        // upright: one on top of the other
-        const GAP = 26;
-        const intro = introRef.current; // fades out while the stack is up, so its space is free
-        const bottom = (intro ? intro.offsetTop + intro.offsetHeight : h * 0.85) - 4;
-        const free = bottom - NAV - labels.reduce((a, b) => a + b, 0) - holos.length * UNDER - (holos.length - 1) * GAP;
-        const size = Math.min(free / ratios.reduce((a, b) => a + b, 0), w * 0.6);
-        const used = size * ratios.reduce((a, b) => a + b, 0) + (bottom - NAV - free);
-        let y = NAV + (bottom - NAV - used) / 2;
-        slots = holos.map((_, i) => {
-          const s = slot(w / 2, y, size, i);
-          y += size * ratios[i] + UNDER + labels[i] + GAP;
-          return s;
-        });
-      } else {
-        // sideways there's no height to stack, so they sit in a row
-        const free = h - NAV - Math.max(...labels) - UNDER - 14;
-        const size = Math.min(free / Math.max(...ratios), (w / holos.length) * 0.8);
-        slots = holos.map((_, i) => slot(((i + 0.5) * w) / holos.length, NAV + (free - size * ratios[i]) / 2, size, i));
-      }
-    };
+    const holos = HOLOGRAMS.map((d) => createHologram(d, scene));
+    const rings = HOLOGRAMS.map(() => createRing(scene));
 
     // ------------------------------------------------------------ sizing
     const resize = () => {
@@ -172,7 +130,6 @@ export default function CubeFace({ play = true }) {
       const headTop = faceY + Math.max(...cubes.map((c) => c.y));
       const viewH = 2 * camera.position.z * Math.tan(fov / 2);
       hintRef.current?.style.setProperty("--head-top", `${(0.5 - headTop / viewH) * h}px`);
-      layoutPhone();
     };
     resize();
     window.addEventListener("resize", resize);
@@ -186,7 +143,8 @@ export default function CubeFace({ play = true }) {
       ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
       pointerIn = true;
     };
-    const onLeave = () => {
+    const onLeave = (e) => {
+      if (e.relatedTarget?.closest?.(".cube-face__label")) return; // a hologram drifted under the mouse
       pointerIn = false;
       ndc.set(9, 9);
     };
@@ -198,6 +156,12 @@ export default function CubeFace({ play = true }) {
       const r = renderer.domElement.getBoundingClientRect();
       look.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
       looking = true;
+      // holograms drift across the face: the mouse still counts as being on it
+      if (e.target === renderer.domElement || e.target.closest?.(".cube-face__label")) onMove(e);
+      else {
+        pointerIn = false;
+        ndc.set(9, 9);
+      }
     };
     const onLookAway = () => (looking = false); // the mouse left the window
     window.addEventListener("pointermove", onLook);
@@ -220,7 +184,6 @@ export default function CubeFace({ play = true }) {
       const hit = ray.ray.intersectPlane(plane, world);
       const onFace = hit && (world.x / 18.5) ** 2 + ((world.y - faceY) / 25.5) ** 2 < 1;
       if (!hoverRef.current && !onFace) return;
-      layoutPhone();
       hoverRef.current = !hoverRef.current;
       if (hoverRef.current) openedAt.current = Date.now();
       setHovered(hoverRef.current);
@@ -247,6 +210,8 @@ export default function CubeFace({ play = true }) {
     const pivot = new THREE.Vector3();
     const canHover = window.matchMedia("(hover: hover)");
     let lastWanted = 0;
+    let flow = 1; // speed of the orbits: 1 = moving, 0 = waiting for a click
+    const centre = new THREE.Vector3();
     let recede = 0; // phones: 0 = face up front, 1 = face pushed back behind the holograms
 
     const frame = (now = performance.now()) => {
@@ -286,7 +251,7 @@ export default function CubeFace({ play = true }) {
         const inside = pointerIn && (px / 17) ** 2 + (py / 24) ** 2 < 1;
         const keep = hoverRef.current && (onHoloRef.current || (pointerIn && (px / 18.5) ** 2 + (py / 25.5) ** 2 < 1));
         if (inside || keep) lastWanted = t;
-        const next = inside || keep || (hoverRef.current && t - lastWanted < 0.45);
+        const next = inside || keep || (hoverRef.current && t - lastWanted < 1);
         if (next !== hoverRef.current) {
           hoverRef.current = next;
           setHovered(next);
@@ -322,7 +287,7 @@ export default function CubeFace({ play = true }) {
       const touch = pointerIn && ray.ray.intersectPlane(plane, local);
       const fx = touch ? local.x : 999;
       const fy = touch ? local.y : 999;
-      mesh.material.color.setScalar(1 - 0.78 * recede);
+      mesh.material.color.setScalar(1 - 0.4 * recede);
 
       for (let i = 0; i < count; i++) {
         const i3 = i * 3;
@@ -337,9 +302,9 @@ export default function CubeFace({ play = true }) {
         const k = layer[i];
         const apart = near * near * (HOLD[k] || 0);
         if (apart > 0) {
-          hx += (dx * 0.24 + drift[i3] * 0.12) * apart;
-          hy += (dy * 0.24 + drift[i3 + 1] * 0.12) * apart;
-          hz += (1.6 + drift[i3 + 2] * 0.55) * apart;
+          hx += (dx * 0.15 + drift[i3] * 0.05) * apart;
+          hy += (dy * 0.15 + drift[i3 + 1] * 0.05) * apart;
+          hz += (1.5 + drift[i3 + 2] * 0.2) * apart;
         }
         // cubes inside the head that are home already don't need moving again
         if (k > 0 && apart === 0 && loose[i] < 0.002) {
@@ -351,7 +316,7 @@ export default function CubeFace({ play = true }) {
         } else settled[i] = 0;
         loose[i] += (apart - loose[i]) * Math.min(1, dt * 6);
         // slow breathing so the face never looks frozen
-        if (!reduceMotion && k === 0) hz += Math.sin(t * 1.3 + hx * 0.4 + hy * 0.3) * 0.25 * awake;
+        if (!reduceMotion && k === 0) hz += Math.sin(t * 1.3 + hx * 0.4 + hy * 0.3) * 0.1 * awake;
 
         // spring toward target
         vel[i3] += (hx - pos[i3]) * 38 * dt;
@@ -362,7 +327,7 @@ export default function CubeFace({ play = true }) {
         pos[i3] += vel[i3] * dt; pos[i3 + 1] += vel[i3 + 1] * dt; pos[i3 + 2] += vel[i3 + 2] * dt;
 
         dummy.position.set(pos[i3], pos[i3 + 1], pos[i3 + 2]);
-        dummy.rotation.set(drift[i3 + 1] * loose[i] * 0.1, drift[i3] * loose[i] * 0.1, 0);
+        dummy.rotation.set(drift[i3 + 1] * loose[i] * 0.05, drift[i3] * loose[i] * 0.05, 0);
         dummy.scale.setScalar(k ? 1.07 : 1); // inner cubes overlap, so no light leaks through
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);
@@ -374,8 +339,16 @@ export default function CubeFace({ play = true }) {
       mesh.instanceMatrix.needsUpdate = true;
       mesh.instanceColor.needsUpdate = true;
 
-      // holograms: 3d models that fade in on hover, spin slowly and bob
-      const wide = mount.clientWidth / mount.clientHeight > 1;
+      // holograms: small planets that circle the head. they fade in on hover, moving out to
+      // their orbits, and pass both in front of the face and behind the head
+      const w = mount.clientWidth;
+      const hgt = mount.clientHeight;
+      const wide = w / hgt > 1;
+      flow += ((holdRef.current ? 0 : 1) - flow) * Math.min(1, dt * 7);
+      // level rings around the top of the head, above the ears
+      centre.set(0, faceY + 13, -7 - 45 * recede);
+      const px1 = hgt / (2 * Math.tan((camera.fov * Math.PI) / 360)); // pixels per unit, one unit away
+      const placed = []; // labels on screen, nearest first, so they never print over each other
       holos.forEach((h, idx) => {
         const target = hoverRef.current ? 1 : 0;
         h.opacity += (target - h.opacity) * Math.min(1, dt * 5);
@@ -384,38 +357,54 @@ export default function CubeFace({ play = true }) {
         h.material.uniforms.uOpacity.value = h.opacity * h.shown;
         h.material.uniforms.uTime.value = t;
         h.spin.rotation.y = t * 0.7 + idx * 2;
-        h.root.position.y = h.def.pos[1] + Math.sin(t * 1.5 + idx) * 0.8;
-        let drop = h.def.size * (wide ? 0.62 : 0.32);
-        const slot = phone.matches && slots[idx];
-        if (slot) {
-          // phones: floating in front of the face, drifting forward as they appear
-          h.root.position.x = slot.x;
-          h.root.position.y = slot.y + Math.sin(t * 1.5 + idx) * 0.4;
-          h.root.scale.setScalar(slot.scale * (0.8 + 0.2 * h.opacity));
-          drop = slot.drop;
-        } else if (!wide) {
-          // upright tablets: all three smaller under the face
-          h.root.position.x = (idx - 1) * 17;
-          h.root.position.y = -16 + Math.sin(t * 1.5 + idx) * 0.8;
-          h.root.scale.setScalar(0.4);
-        } else {
-          h.root.position.x = h.def.pos[0];
-          h.root.scale.setScalar(1);
-        }
-        const label = labelRefs.current[idx];
-        if (label) {
-          world.set(h.root.position.x, h.root.position.y - drop, 0).project(camera);
-          label.style.transform = `translate(-50%, 0) translate(${((world.x + 1) / 2) * mount.clientWidth}px, ${((1 - world.y) / 2) * mount.clientHeight}px)`;
-          label.style.opacity = String(h.opacity);
-          // the link's clickable area reaches up over the model
-          const viewH = 2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360);
-          const hit = `${Math.round(((2 * drop) / viewH) * mount.clientHeight)}px`;
+        const { orbit } = h.def;
+        if (h.root.visible && !reduceMotion) h.angle += ((dt * Math.PI * 2) / orbit.seconds) * flow;
+        const [rx, ry, rz] = wide ? orbit.wide : orbit.tall;
+        const out = 0.75 + 0.25 * h.opacity;
+        const ox = Math.cos(h.angle) * rx * out;
+        const oy = -Math.sin(h.angle) * ry * out; // low in front, high behind
+        h.root.position.set(centre.x + ox, centre.y + oy, centre.z + Math.sin(h.angle) * rz * out);
+        const ring = rings[idx];
+        ring.visible = h.root.visible;
+        ring.position.copy(centre);
+        ring.scale.set(rx * out, ry * out, rz * out);
+        ring.material.opacity = 0.7 * h.opacity;
+        const grow = wide ? 1 : 1.5;
+        h.root.scale.setScalar(grow);
+        h.px = px1 / (camera.position.z - h.root.position.z); // pixels per unit where it is now
+        h.half = (h.def.size * h.ratio * grow) / 2;
+      });
+      [...holos.keys()]
+        .sort((a, b) => holos[b].root.position.z - holos[a].root.position.z)
+        .forEach((idx) => {
+          const h = holos[idx];
+          const label = labelRefs.current[idx];
+          if (!label) return;
+          const p = h.root.position;
+          const near = Math.max(0.85, Math.min(1.15, h.px / (px1 / camera.position.z))); // bigger up close
+          world.set(p.x, p.y, p.z).project(camera);
+          const lw = label.offsetWidth * near;
+          const x = Math.max(lw / 2 + 8, Math.min(w - lw / 2 - 8, ((world.x + 1) / 2) * w));
+          const model = h.half * h.px;
+          const y = ((1 - world.y) / 2) * hgt - model - 6; // its label sits right above it
+          // behind the head the label goes with it. a label also steps aside for a nearer one
+          const over = (p.x / 21) ** 2 + ((p.y - faceY) / 27) ** 2;
+          const hidden = p.z < centre.z && over < 1.1;
+          const box = [x - lw / 2, y - label.offsetHeight * near, x + lw / 2, y + model * 2];
+          const clash = placed.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
+          const show = !hidden && !clash;
+          if (show) placed.push(box);
+          h.labelShown += ((show ? 1 : 0) - h.labelShown) * Math.min(1, dt * 6);
+          label.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px) scale(${near})`;
+          label.style.opacity = String(h.opacity * h.shown * h.labelShown);
+          label.style.pointerEvents = show ? "" : "none";
+          // the link's clickable area reaches down over the model
+          const hit = `${Math.round((model * 2 + 6) / near)}px`;
           if (label.dataset.hit !== hit) {
             label.dataset.hit = hit;
             label.style.setProperty("--hit", hit);
           }
-        }
-      });
+        });
 
       renderer.render(scene, camera);
     };
@@ -436,6 +425,10 @@ export default function CubeFace({ play = true }) {
       mesh.geometry.dispose();
       mesh.material.dispose();
       holos.forEach((h) => h.material.dispose());
+      rings.forEach((o) => {
+        o.geometry.dispose();
+        o.material.dispose();
+      });
       mount.removeChild(renderer.domElement);
     };
   }, [supported]);
@@ -460,8 +453,17 @@ export default function CubeFace({ play = true }) {
           tabIndex={hovered ? 0 : -1}
           draggable={false}
           onPointerEnter={() => (onHoloRef.current = true)}
-          onPointerLeave={() => (onHoloRef.current = false)}
-          // the tap that opens the stack must not also press the hologram under the finger
+          // only a mouse that really moves stops the orbits, not a hologram drifting under a still one
+          onPointerMove={(e) => {
+            if (e.pointerType !== "mouse" || !(e.movementX || e.movementY)) return;
+            holdRef.current = true;
+            e.currentTarget.classList.add("is-held");
+          }}
+          onPointerLeave={(e) => {
+            onHoloRef.current = holdRef.current = false;
+            e.currentTarget.classList.remove("is-held");
+          }}
+          // the tap that brings them up must not also press the hologram under the finger
           onClick={(e) => Date.now() - openedAt.current < 400 && e.preventDefault()}
         >
           <strong>{h.title}</strong>
@@ -469,7 +471,7 @@ export default function CubeFace({ play = true }) {
         </Link>
       ))}
       <h1 className="cube-face__title" aria-label="polyverge">polyverge</h1>
-      <div className="cube-face__intro" ref={introRef}>
+      <div className="cube-face__intro">
         <p>provocative and visceral storytelling.</p>
         <a href="https://www.youtube.com/@Polyverge" target="_blank" rel="noopener noreferrer">watch my films</a>
       </div>
