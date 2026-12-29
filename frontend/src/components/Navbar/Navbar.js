@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import "./navbar.scss";
+import FilmsLink from "../FilmsLink/FilmsLink";
 import logo from '../../assets/polyverge-logo.png';
 
 const Navbar = () => {
@@ -21,12 +22,6 @@ const Navbar = () => {
       <>
       {/* <NavLink className="nav-links" to="/clients">CLient Work</NavLink> */}
       <NavLink className="nav-links" to="/videopage">What I Do</NavLink>
-      <a
-        className="nav-links"
-        href="https://www.youtube.com/@Polyverge"
-        target="_blank"
-        rel="noopener noreferrer">Films And Series
-      </a>
       <NavLink className="nav-links" to="/novels">Illustrated Novels</NavLink>
       <NavLink className="nav-links" to="/illustrations">Art</NavLink>
       </>
@@ -48,6 +43,7 @@ const Navbar = () => {
           <NavLink className="nav-links" to="/newsletter">Newsletter</NavLink>
         </div>
         <div className="right">
+          <FilmsLink className="nav-links" />
           <NavLink className="nav-links nav-cta" to="/serviceinquiry">
             <span className="cta-swap">
               <span>Start your video campaign</span>
