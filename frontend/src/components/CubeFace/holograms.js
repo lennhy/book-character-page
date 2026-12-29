@@ -60,7 +60,7 @@ export const HOLOGRAMS = [
     sub: "sci-fi, fantasy, action",
     file: "/models/films.glb",
     size: 7,
-    orbit: { wide: [36, 7, 36], tall: [25.5, 7, 32], start: 0.1, seconds: 22 },
+    orbit: { wide: [36, 7, 36], tall: [24, 7, 32], start: 0.1, seconds: 22 },
   },
   {
     id: "titles",
@@ -68,7 +68,15 @@ export const HOLOGRAMS = [
     sub: "brand events, short films, shows",
     file: "/models/titles.glb",
     size: 6,
-    orbit: { wide: [43, 8.5, 41], tall: [30, 9, 36], start: 1.4, seconds: 27 },
+    orbit: { wide: [43, 8.5, 41], tall: [27, 9, 36], start: 1.4, seconds: 27 },
+  },
+  {
+    id: "ads",
+    title: "Cinematic Commercial Ads",
+    sub: "brand and product films",
+    file: "/models/ads.glb",
+    size: 6,
+    orbit: { wide: [50, 10, 46], tall: [29, 11, 40], start: 4.6, seconds: 32 },
   },
 ];
 
