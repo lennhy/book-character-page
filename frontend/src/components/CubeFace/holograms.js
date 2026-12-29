@@ -70,6 +70,14 @@ export const HOLOGRAMS = [
     size: 6,
     orbit: { wide: [43, 8.5, 41], tall: [30, 9, 36], start: 1.4, seconds: 27 },
   },
+  {
+    id: "ads",
+    title: "Cinematic Commercial Ads",
+    sub: "brand and product films",
+    file: "/models/ads.glb",
+    size: 7,
+    orbit: { wide: [50, 10, 46], tall: [33, 11, 40], start: 4.6, seconds: 32 },
+  },
 ];
 
 // the thin line a hologram travels along

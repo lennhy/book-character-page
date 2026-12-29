@@ -76,7 +76,7 @@ function VideoCard({ title, blurb, url, index, about, comingSoon, onActive, open
 
   if (comingSoon) {
     return (
-      <article className="work-card" style={{ "--i": index }}>
+      <article ref={cardRef} className="work-card" style={{ "--i": index }}>
         <div className="work-card__box work-card__box--soon">
           <span className="work-card__frame">coming soon</span>
           {text}
