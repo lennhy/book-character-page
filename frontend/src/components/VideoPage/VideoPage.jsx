@@ -24,7 +24,7 @@ const videos = [
     url: "https://youtu.be/AWYsbkIkGTs?si=ZOl8fRy3_IaOduE0",
     about: [
       "Opening titles that set the tone before the first scene. Each sequence is built around a sculpted 3D subject, such as a statue, a creature or a symbol, lit and animated like a piece of cinema rather than a motion graphics template.",
-      "I design the concept, build and animate the 3D, and finish it with AI-assisted VFX, sound-ready timing and your name or title worked into the shot. Made for series, shorts, trailers and brand intros.",
+      "I design the concept, build and animate the 3D, and finish it with AI-assisted VFX, sound-ready timing and your name or title worked into the shot. Made for brand events, short films, shows and trailers.",
     ],
   },
   {
