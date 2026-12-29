@@ -16,7 +16,7 @@
       display: block;
       width: 100%;
       height: 100%;
-      touch-action: manipulation;
+      touch-action: pan-y pinch-zoom; // sideways swipes spin the rings
     }
   }
 
@@ -150,7 +150,10 @@
   }
 
   // only clickable while they are showing
-  &.is-hovered &__label { pointer-events: auto; }
+  &.is-hovered &__label { pointer-events: auto; touch-action: pan-y pinch-zoom; }
+  &.is-hovered { user-select: none; -webkit-user-select: none; }
+  &.is-hovered canvas { cursor: grab; }
+  &.is-dragging, &.is-dragging canvas, &.is-dragging &__label { cursor: grabbing; }
 
   // sideways phones: the holograms sit over the big title, so it steps back too
   &__title, &__intro { transition: opacity 0.4s; }
