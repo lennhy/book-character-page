@@ -90,6 +90,7 @@ export default function LoadingHologram({ onReady, leaving }) {
   return (
     <div className={`loader ${leaving ? "loader--leaving" : ""}`} role="status" aria-label="loading">
       <div className="loader__stage" ref={mountRef} />
+      <p className="loader__name">Polyverge</p>
     </div>
   );
 }
