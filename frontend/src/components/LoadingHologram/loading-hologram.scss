@@ -15,4 +15,27 @@
     inset: 0;
     canvas { display: block; width: 100% !important; height: 100% !important; }
   }
+
+  // small, right below the hologram. it sits a bit higher on upright screens, where the model is smaller
+  &__name {
+    position: absolute;
+    top: 68%;
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding-left: 0.4em; // evens out the space after the last letter
+    color: $light;
+    font-size: 22px;
+    line-height: 1;
+    letter-spacing: 0.4em;
+    text-align: center;
+    text-transform: uppercase;
+    animation: loader-name 0.8s ease both; // fades in with the hologram
+
+    @media (max-aspect-ratio: 1/1) { top: 59%; }
+  }
+}
+
+@keyframes loader-name {
+  from { opacity: 0; }
 }
