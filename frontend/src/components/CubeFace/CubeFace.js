@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import * as THREE from "three";
-import data from "./face-cubes.json";
 import { HOLOGRAMS, createHologram } from "./holograms";
-import { INTRO_SECONDS, buildHead, createIntro, headMaterial } from "./intro";
+import { INTRO_SECONDS, buildHead, createIntro, headMaterial, cubeGeometry } from "./intro";
 import "./cube-face.scss";
 
 const HOLD = [1, 0.62, 0.34, 0.14]; // how much each layer follows, from the surface inward
 const TURN = { yaw: 0.62, pitch: 0.4, speed: 7 }; // how far the head turns to face the mouse (radians), and how quickly
-const NECK = new THREE.Vector3(0, -4, 4); // the point inside the head it turns around
+const NECK = new THREE.Vector3(0, -4, -5); // the point inside the head it turns around
 const REACH = 14; // how far from the pointer cubes loosen, in cubes (the face is 30 wide)
 
 // phones, upright or sideways. keep in sync with the "phone" mixin in _mixins.scss
@@ -67,11 +66,10 @@ export default function CubeFace({ play = true }) {
     scene.add(rim);
 
     // ------------------------------------------------------------- cubes
-    const head = buildHead(data.cubes); // a solid head, not a mask: about 9 cubes deep
-    const cubes = head.rest;
+    const cubes = buildHead(); // the whole head, measured from photos
     const count = cubes.length;
     const mesh = new THREE.InstancedMesh(
-      new THREE.BoxGeometry(0.95, 0.95, 0.95),
+      cubeGeometry(),
       headMaterial(),
       count
     );
@@ -100,7 +98,7 @@ export default function CubeFace({ play = true }) {
     scene.add(faceGroup);
 
     // the entrance has its own cubes; the normal face takes over when it ends
-    let intro = reduceMotion ? null : createIntro(head, scene);
+    let intro = reduceMotion ? null : createIntro(cubes, scene);
     let introStart = 0;
     let awake = reduceMotion ? 1 : 0; // eases the idle movement in after the entrance
     faceGroup.visible = !intro;
@@ -337,9 +335,9 @@ export default function CubeFace({ play = true }) {
         const k = layer[i];
         const apart = near * near * (HOLD[k] || 0);
         if (apart > 0) {
-          hx += (dx * 0.24 + drift[i3] * 0.12) * apart;
-          hy += (dy * 0.24 + drift[i3 + 1] * 0.12) * apart;
-          hz += (1.6 + drift[i3 + 2] * 0.55) * apart;
+          hx += (dx * 0.15 + drift[i3] * 0.05) * apart;
+          hy += (dy * 0.15 + drift[i3 + 1] * 0.05) * apart;
+          hz += (1.5 + drift[i3 + 2] * 0.2) * apart;
         }
         // cubes inside the head that are home already don't need moving again
         if (k > 0 && apart === 0 && loose[i] < 0.002) {
@@ -351,7 +349,7 @@ export default function CubeFace({ play = true }) {
         } else settled[i] = 0;
         loose[i] += (apart - loose[i]) * Math.min(1, dt * 6);
         // slow breathing so the face never looks frozen
-        if (!reduceMotion && k === 0) hz += Math.sin(t * 1.3 + hx * 0.4 + hy * 0.3) * 0.25 * awake;
+        if (!reduceMotion && k === 0) hz += Math.sin(t * 1.3 + hx * 0.4 + hy * 0.3) * 0.1 * awake;
 
         // spring toward target
         vel[i3] += (hx - pos[i3]) * 38 * dt;
@@ -362,7 +360,7 @@ export default function CubeFace({ play = true }) {
         pos[i3] += vel[i3] * dt; pos[i3 + 1] += vel[i3 + 1] * dt; pos[i3 + 2] += vel[i3 + 2] * dt;
 
         dummy.position.set(pos[i3], pos[i3 + 1], pos[i3 + 2]);
-        dummy.rotation.set(drift[i3 + 1] * loose[i] * 0.1, drift[i3] * loose[i] * 0.1, 0);
+        dummy.rotation.set(drift[i3 + 1] * loose[i] * 0.05, drift[i3] * loose[i] * 0.05, 0);
         dummy.scale.setScalar(k ? 1.07 : 1); // inner cubes overlap, so no light leaks through
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);
