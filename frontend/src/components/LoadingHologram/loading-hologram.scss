@@ -17,7 +17,7 @@
   }
 
   // small, right below the hologram. it sits a bit higher on upright screens, where the model is smaller
-  &__name {
+  &__text {
     position: absolute;
     top: 68%;
     left: 0;
@@ -30,12 +30,12 @@
     letter-spacing: 0.4em;
     text-align: center;
     text-transform: uppercase;
-    animation: loader-name 0.8s ease both; // fades in with the hologram
+    animation: loader-text 0.8s ease both; // fades in with the hologram
 
     @media (max-aspect-ratio: 1/1) { top: 59%; }
   }
 }
 
-@keyframes loader-name {
+@keyframes loader-text {
   from { opacity: 0; }
 }
