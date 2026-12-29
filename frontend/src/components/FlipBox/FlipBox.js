@@ -240,6 +240,7 @@ export default function FlipBox() {
     <figure className="book3d">
       <div className="book3d__stage" ref={mountRef} role="img" aria-label="3D model of the book What Gods Lie Below. Drag to turn it." />
       <figcaption className="book3d__caption">
+        <h2>What Gods Lie Below</h2>
         <span>coming soon</span>
         <em>drag to turn the book</em>
       </figcaption>
