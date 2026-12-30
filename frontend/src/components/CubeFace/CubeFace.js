@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import * as THREE from "three";
 import { HOLOGRAMS, createHologram, createRing } from "./holograms";
-import { INTRO_SECONDS, buildHead, createIntro, headMaterial, cubeGeometry } from "./intro";
+import { INTRO_SECONDS, READY_SECONDS, buildHead, createIntro, headMaterial, cubeGeometry } from "./intro";
 import "./cube-face.scss";
 
 const HOLD = [1, 0.62, 0.34, 0.14]; // how much each layer follows, from the surface inward
@@ -26,7 +26,7 @@ function hasWebGL() {
 export default function CubeFace({ play = true }) {
   const playRef = useRef(play);
   playRef.current = play;
-  const [entering, setEntering] = useState(true); // the entrance is still playing
+  const [entering, setEntering] = useState(true); // the face is not looking at the viewer yet
   const mountRef = useRef(null);
   const labelRefs = useRef([]);
   const hintRef = useRef(null);
@@ -101,6 +101,7 @@ export default function CubeFace({ play = true }) {
     // the entrance has its own cubes; the normal face takes over when it ends
     let intro = reduceMotion ? null : createIntro(cubes, scene);
     let introStart = 0;
+    let ready = !intro; // the face looks at the viewer, so it can be clicked
     let awake = reduceMotion ? 1 : 0; // eases the idle movement in after the entrance
     faceGroup.visible = !intro;
     if (!intro) setEntering(false);
@@ -219,7 +220,7 @@ export default function CubeFace({ play = true }) {
     const onUp = (e) => {
       const start = down;
       down = null;
-      if (intro || grab?.on) return; // not until the entrance is done, and not after a drag
+      if (!ready || grab?.on) return; // not until the face looks at you, and not after a drag
       if (!start || Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) return;
       if (e.pointerType === "mouse" && !phone.matches) return; // desktop uses hover
       onMove(e);
@@ -265,6 +266,10 @@ export default function CubeFace({ play = true }) {
         // the same time on a slow phone too
         if (playRef.current && !introStart) introStart = now;
         const at = introStart ? (now - introStart) / 1000 : 0;
+        if (!ready && at >= READY_SECONDS) {
+          ready = true;
+          setEntering(false);
+        }
         if (at < INTRO_SECONDS) {
           intro.update(at, faceY);
           renderer.render(scene, camera);
@@ -274,7 +279,6 @@ export default function CubeFace({ play = true }) {
         intro = null;
         faceGroup.visible = true;
         clock.getDelta();
-        setEntering(false);
       }
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
@@ -486,6 +490,13 @@ export default function CubeFace({ play = true }) {
     };
   }, [supported]);
 
+  // phones: the words above the head do the same as tapping the face
+  const showHolograms = () => {
+    hoverRef.current = true;
+    openedAt.current = Date.now();
+    setHovered(true);
+  };
+
   if (!supported) {
     return (
       <div className="cube-face cube-face--fallback">
@@ -528,12 +539,12 @@ export default function CubeFace({ play = true }) {
       <div className="cube-face__intro">
         <p>provocative and visceral storytelling.</p>
       </div>
-      <p className="cube-face__hint" ref={hintRef}>
+      <p key={entering ? "waiting" : "ready"} className="cube-face__hint" ref={hintRef}>
         {hovered && "drag to spin"}
         {!hovered && !entering && (
           <>
             <span className="cube-face__hint-desktop">hover the face</span>
-            <span className="cube-face__hint-phone">click on face</span>
+            <button type="button" className="cube-face__hint-phone" onClick={showHolograms}>click on face</button>
           </>
         )}
       </p>
