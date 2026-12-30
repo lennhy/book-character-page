@@ -8,8 +8,8 @@ import data from "./face-head.json";
 // face-head.json is the head itself, measured from photos of 7 angles: for every cube its place,
 // brightness, how far under the surface it is, and how much it moves with the jaw.
 // the entrance and the resting face are the same cubes, so the swap at the end can't be seen.
-export const INTRO_SECONDS = 2.6;
-export const READY_SECONDS = 1.95; // the face looks at the viewer: from here on it can be clicked
+export const INTRO_SECONDS = 5;
+export const READY_SECONDS = 1.6; // the cubes have come together: from here on the face can be clicked
 
 const RAMP = data.ramp;
 const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -48,17 +48,17 @@ const move = (from, to, ...points) => {
   const ease = bezier(...points);
   return (t) => ease((t - from) / (to - from));
 };
-const SWING = move(0.7, 2.5, 0.45, 0, 0.3, 1); // head comes down, in one continuous arc
-const CLOSE = move(1.25, 2.45, 0.45, 0, 0.35, 1); // the mouth is open from the start, and shuts as the head settles
-const SETTLE = move(1.7, 2.6, 0.45, 0, 0.35, 1); // the chin light fades out
-const LIGHT = move(0.9, 2.2, 0.4, 0, 0.4, 1);
-const LAG = 0.08; // the chin trails the forehead by this many seconds, so the head flexes a little
+const SWING = move(1.15, 3.95, 0.45, 0, 0.3, 1); // head comes down, in one continuous arc
+const CLOSE = move(2.9, 4.8, 0.45, 0, 0.35, 1); // the mouth is open from the start, and shuts as the head settles
+const SETTLE = move(3.6, 4.9, 0.45, 0, 0.35, 1); // the chin light fades out
+const LIGHT = move(1.6, 3.6, 0.4, 0, 0.4, 1);
+const LAG = 0.1; // the chin trails the forehead by this many seconds, so the head flexes a little
 
 const mouthAt = (t) => 1 - CLOSE(t);
 
 // the cubes gathering: each one sets off at its own moment and glides into place
-const FLIGHT = 0.8;
-const SPREAD = 0.35; // so the last cube lands at 1.15s, just after the head starts to move
+const FLIGHT = 1.05;
+const SPREAD = 0.5; // so the last cube lands at 1.55s, just after the head starts to move
 const glide = bezier(0.2, 0.25, 0.12, 1);
 
 // the pose of the head t seconds in, as pitch, yaw and roll in degrees
@@ -111,7 +111,9 @@ export function createIntro(head, scene) {
   head.forEach((c, i) => mesh.setColorAt(i, color.setRGB(c.r, c.g, c.b)));
   const under = new THREE.PointLight(0x9cc4f0, 0, 200); // lights the chin from below
   under.position.set(-14, -38, 50);
-  scene.add(mesh, under);
+  const group = new THREE.Group(); // moves the whole head back when the holograms come up on phones
+  group.add(mesh);
+  scene.add(group, under);
 
   const bands = Array.from({ length: BANDS }, () => new THREE.Matrix4()); // where each slice of the head is
   const bandOf = Uint8Array.from(head, (c) =>
@@ -175,11 +177,17 @@ export function createIntro(head, scene) {
   };
 
   const dispose = () => {
-    scene.remove(mesh, under);
+    scene.remove(group, under);
     mesh.geometry.dispose();
     mesh.material.dispose();
     mesh.dispose();
   };
 
-  return { update, dispose };
+  // same as the resting face: pushed back and a little darker behind the holograms
+  const setBack = (z, dim) => {
+    group.position.z = z;
+    mesh.material.color.setScalar(dim);
+  };
+
+  return { update, setBack, dispose };
 }
