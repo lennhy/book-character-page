@@ -81,7 +81,15 @@
       transform: translateY(-100%);
       text-align: center;
       text-indent: 0.3em; // evens out the letter spacing after the last letter
-      &-phone { display: inline; }
+      &-phone {
+        all: unset;
+        display: inline-block;
+        margin: -14px 0;
+        padding: 14px 20px; // easy to hit with a thumb
+        cursor: pointer;
+        pointer-events: auto;
+        -webkit-tap-highlight-color: transparent;
+      }
       &-desktop { display: none; }
     }
   }
@@ -165,6 +173,6 @@
 }
 
 @keyframes hint-pulse {
-  0%, 100% { opacity: 0.35; }
-  50% { opacity: 1; }
+  0%, 100% { opacity: 1; } // starts bright, so it is seen the moment it appears
+  50% { opacity: 0.35; }
 }
