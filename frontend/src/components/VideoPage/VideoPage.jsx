@@ -46,7 +46,7 @@ const videos = [
     comingSoon: true, // no video yet: the box says so, the description still shows
     url: "",
     about: [
-      "I create cinematic commercial ads and campaigns for brands. Your product gets the same care as a film: a real story, strong lighting and a look people remember.",
+      "I create cinematic commercial ads and campaigns for brands. Your product or service gets the same care as a film: a real story, strong lighting and a look people remember.",
       "I handle it from concept to final cut, including the shoot, the edit and AI VFX when an idea needs more than a camera can capture. Made for product launches, brand campaigns and social ads.",
     ],
   },
