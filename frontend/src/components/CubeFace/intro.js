@@ -9,6 +9,7 @@ import data from "./face-head.json";
 // brightness, how far under the surface it is, and how much it moves with the jaw.
 // the entrance and the resting face are the same cubes, so the swap at the end can't be seen.
 export const INTRO_SECONDS = 5;
+export const READY_SECONDS = 1.6; // the cubes have come together: from here on the face can be clicked
 
 const RAMP = data.ramp;
 const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -110,7 +111,9 @@ export function createIntro(head, scene) {
   head.forEach((c, i) => mesh.setColorAt(i, color.setRGB(c.r, c.g, c.b)));
   const under = new THREE.PointLight(0x9cc4f0, 0, 200); // lights the chin from below
   under.position.set(-14, -38, 50);
-  scene.add(mesh, under);
+  const group = new THREE.Group(); // moves the whole head back when the holograms come up on phones
+  group.add(mesh);
+  scene.add(group, under);
 
   const bands = Array.from({ length: BANDS }, () => new THREE.Matrix4()); // where each slice of the head is
   const bandOf = Uint8Array.from(head, (c) =>
@@ -174,11 +177,17 @@ export function createIntro(head, scene) {
   };
 
   const dispose = () => {
-    scene.remove(mesh, under);
+    scene.remove(group, under);
     mesh.geometry.dispose();
     mesh.material.dispose();
     mesh.dispose();
   };
 
-  return { update, dispose };
+  // same as the resting face: pushed back and a little darker behind the holograms
+  const setBack = (z, dim) => {
+    group.position.z = z;
+    mesh.material.color.setScalar(dim);
+  };
+
+  return { update, setBack, dispose };
 }
