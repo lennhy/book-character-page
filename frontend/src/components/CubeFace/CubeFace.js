@@ -29,7 +29,6 @@ export default function CubeFace({ play = true }) {
   const [entering, setEntering] = useState(true); // the cubes have not come together yet
   const mountRef = useRef(null);
   const labelRefs = useRef([]);
-  const hintRef = useRef(null);
   const [supported] = useState(hasWebGL);
   const [hovered, setHovered] = useState(false);
   const hoverRef = useRef(false);
@@ -131,7 +130,7 @@ export default function CubeFace({ play = true }) {
       // phones: tells the css where the top of the head is, so the hint sits just above it
       const headTop = faceY + Math.max(...cubes.map((c) => c.y));
       const viewH = 2 * camera.position.z * Math.tan(fov / 2);
-      hintRef.current?.style.setProperty("--head-top", `${(0.5 - headTop / viewH) * h}px`);
+      mount.parentNode.style.setProperty("--head-top", `${(0.5 - headTop / viewH) * h}px`);
     };
     resize();
     window.addEventListener("resize", resize);
@@ -545,7 +544,7 @@ export default function CubeFace({ play = true }) {
       <div className="cube-face__intro">
         <p>provocative and visceral storytelling.</p>
       </div>
-      <p key={entering ? "waiting" : "ready"} className="cube-face__hint" ref={hintRef}>
+      <p key={entering ? "waiting" : "ready"} className="cube-face__hint">
         {hovered && "drag to spin"}
         {!hovered && !entering && (
           <>
