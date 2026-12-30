@@ -41,10 +41,14 @@ const videos = [
   {
     id: "ads",
     title: "Cinematic Commercial Ads",
-    description: "Brand and product films. Coming soon.",
-    blurb: "Brand and product films. Coming soon.",
-    comingSoon: true,
+    description: "Cinematic ads and campaigns for brands.",
+    blurb: "Cinematic ads and campaigns for brands.",
+    comingSoon: true, // no video yet: the box says so, the description still shows
     url: "",
+    about: [
+      "I create cinematic commercial ads and campaigns for brands. Your product gets the same care as a film: a real story, strong lighting and a look people remember.",
+      "I handle it from concept to final cut, including the shoot, the edit and AI VFX when an idea needs more than a camera can capture. Made for product launches, brand campaigns and social ads.",
+    ],
   },
 ];
 
@@ -60,10 +64,15 @@ function VideoCard({ title, blurb, url, index, about, comingSoon, onActive, open
   const [playing, setPlaying] = useState(open);
   const cardRef = useRef(null);
 
-  // opened from a hologram: bring this card into view (it is already playing)
+  // opened from a hologram: bring this card into view. it is already playing, or if there is
+  // no video yet, the description is what to see: in the panel, or under the card on phones
   useEffect(() => {
-    if (open) cardRef.current?.scrollIntoView({ block: "center" });
-  }, [open]);
+    if (!open) return;
+    const panel = document.querySelector(".work-detail");
+    if (!comingSoon) cardRef.current?.scrollIntoView({ block: "center" });
+    else if (panel?.offsetParent) panel.scrollIntoView({ block: "nearest" });
+    else cardRef.current?.scrollIntoView({ block: "start" });
+  }, [open, comingSoon]);
 
   const id = comingSoon ? null : getYouTubeId(url);
 
@@ -74,13 +83,28 @@ function VideoCard({ title, blurb, url, index, about, comingSoon, onActive, open
     </span>
   );
 
+  // phones have no hover, so each card carries its own description
+  const details = (
+    <div className="work-card__about">
+      {about.map((t) => (
+        <p key={t}>{t}</p>
+      ))}
+    </div>
+  );
+
   if (comingSoon) {
     return (
-      <article ref={cardRef} className="work-card" style={{ "--i": index }}>
+      <article
+        ref={cardRef}
+        className="work-card"
+        style={{ "--i": index }}
+        onMouseMove={(e) => (e.movementX || e.movementY) && onActive()}
+      >
         <div className="work-card__box work-card__box--soon">
           <span className="work-card__frame">coming soon</span>
           {text}
         </div>
+        {details}
       </article>
     );
   }
@@ -135,12 +159,7 @@ function VideoCard({ title, blurb, url, index, about, comingSoon, onActive, open
           </span>
         </button>
       )}
-      {/* phones have no hover, so each card carries its own description */}
-      <div className="work-card__about">
-        {about.map((t) => (
-          <p key={t}>{t}</p>
-        ))}
-      </div>
+      {details}
     </article>
   );
 }
@@ -150,22 +169,22 @@ export default function VideoPage() {
   const [params] = useSearchParams();
   const large = params.get("layout") === "large";
 
-  // videos without a link yet (coming soon) have no description panel
-  const ready = videos.filter((v) => !v.comingSoon);
+  // the large layout leaves out the ones without a video yet
+  const shown = large ? videos.filter((v) => !v.comingSoon) : videos;
   const opened = params.get("video");
-  const [active, setActive] = useState(() => Math.max(0, ready.findIndex((v) => v.id === opened)));
-  const current = ready[active];
+  const [active, setActive] = useState(() => Math.max(0, shown.findIndex((v) => v.id === opened)));
+  const current = shown[active];
 
   return (
     <PageShell title="what i do" className={large ? "work-page--large" : "work-page--small"}>
       <section className="work-page__grid">
-        {(large ? ready : videos).map((v, i) => (
+        {shown.map((v, i) => (
           <VideoCard
             key={v.title}
             index={i}
             {...v}
             open={v.id === opened}
-            onActive={() => !v.comingSoon && setActive(ready.indexOf(v))}
+            onActive={() => setActive(i)}
           />
         ))}
       </section>
