@@ -1,0 +1,204 @@
+@use "../../styles/partials/variables" as *;
+@use "../../styles/partials/mixins" as *;
+
+// what i do: the video boxes, then a description panel
+.work-page--small .work-page__grid,
+.work-page--small .work-detail {
+  max-width: 1200px;
+}
+.work-page--small .work-page__grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 26px;
+  text-align: left;
+}
+
+.work-page--large .work-page__grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(16px, 2.2vw, 32px);
+  text-align: left;
+
+  @include mobile {
+    grid-template-columns: 1fr;
+  }
+}
+
+// framed box: colour thumbnail on top, title and line under it, play icon bottom-right.
+// the whole box is the play button
+.work-card {
+  display: flex;
+  flex-direction: column;
+  animation: card-in 0.6s both;
+  animation-delay: calc(var(--i) * 0.1s);
+  scroll-margin-top: 84px; // clear of the top bar when a hologram scrolls here
+
+  &__button { all: unset; cursor: pointer; }
+
+  &__box {
+    position: relative;
+    display: flex; // a plain button centres its content; this keeps every thumbnail at the top
+    flex-direction: column;
+    justify-content: flex-start;
+    flex: 1;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 16px 16px 22px;
+    background: #111;
+    border: 1px solid #222;
+  }
+
+  &__frame {
+    flex: none;
+    display: block;
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    overflow: hidden;
+    img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s ease;
+    }
+  }
+
+  // hover: the box turns 15 degrees sideways in 3d. the hover is read from the card around
+  // it, which stays still, so the box can't turn out from under the mouse and flicker
+  &__button {
+    transform: perspective(900px) rotateY(0deg);
+    transition: transform 0.7s cubic-bezier(0.3, 0, 0.15, 1);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &__button:focus-visible { transform: perspective(900px) rotateY(15deg); }
+    @include mouse {
+      &:hover &__button { transform: perspective(900px) rotateY(15deg); }
+    }
+  }
+
+  // while playing: the video fills the box and everything else in it is hidden
+  &__player {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #000;
+  }
+  &.is-playing &__frame,
+  &.is-playing &__text { visibility: hidden; }
+
+  &__button:hover &__frame img,
+  &__button:focus-visible &__frame img { transform: scale(1.05); }
+  &__button:focus-visible { outline: 2px solid $accent-text; outline-offset: -4px; }
+
+  &__box--soon &__frame {
+    @include center-element;
+    font-family: $font;
+    font-size: 18px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: $accent-text;
+  }
+
+  &__text {
+    display: block;
+    margin-top: 16px;
+    color: $light;
+    font-family: $font;
+    text-transform: uppercase;
+    strong { display: block; font-weight: 400; font-size: 26px; line-height: 1.1; letter-spacing: 0.03em; }
+    span { display: block; margin-top: 8px; font-size: 17px; line-height: 1.35; letter-spacing: 0.04em; color: $grey; }
+  }
+  // keeps the words clear of the play icon
+  &__box:not(&__box--soon) &__text span { padding-right: 54px; min-height: 38px; }
+
+  &__icon {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    width: 38px;
+    height: 38px;
+    border: 2px solid $light;
+    border-radius: 50%;
+    color: $light;
+    @include center-element;
+    transition: background 0.25s, border-color 0.25s, color 0.25s;
+  }
+  &__button:hover &__icon { background: $accent-text; border-color: $accent-text; color: $light; }
+}
+
+// description panel: big title on the left, text on the right, switches as you hover a card
+.work-detail {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(24px, 4vw, 80px);
+  margin-top: clamp(40px, 8vh, 90px);
+  text-align: left;
+  font-family: $font;
+
+  &__title {
+    margin: 0;
+    font-weight: 400;
+    font-size: clamp(48px, 6.2vw, 110px);
+    line-height: 0.92;
+    text-transform: uppercase;
+    color: $light;
+    animation: detail-in 0.45s both;
+  }
+  &__text {
+    animation: detail-in 0.45s 0.05s both;
+    p {
+      margin: 0 0 18px;
+      font-family: "Oswald", sans-serif;
+      font-weight: 300;
+      font-size: clamp(16px, 1.25vw, 20px);
+      line-height: 1.6;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      color: rgba(255, 255, 255, 0.82);
+    }
+  }
+
+  @include mobile { display: none; }
+}
+
+.work-card__about {
+  display: none;
+  @include mobile {
+    display: block;
+    padding: 16px 4px 28px;
+    font-family: $font;
+    p { margin: 0 0 12px; font-family: "Oswald", sans-serif; font-weight: 300; font-size: 16px; line-height: 1.6; letter-spacing: 0.02em; text-transform: none; color: rgba(255, 255, 255, 0.82); }
+  }
+}
+
+@keyframes detail-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+.work-page__all {
+  margin-top: clamp(28px, 5vh, 56px);
+  font-family: $font;
+  font-size: 34px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: $light;
+  text-decoration: none;
+  border-bottom: 2px solid $light;
+  padding-bottom: 2px;
+  transition: color 0.2s, border-color 0.2s;
+  &:hover { color: $accent-text; border-color: $accent-text; }
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}

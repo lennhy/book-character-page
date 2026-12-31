@@ -1,50 +1,66 @@
 @use "../../styles/partials/mixins" as *;
+@use "../../styles/partials/variables" as *;
 
-.flip-box {
-    background-color: transparent;
-    width: 400px;
-    height: 500px;
-    border: none;
-    perspective: 1000px;
-    // transform: skew(-5deg);
-  }
-  
-  .flip-box-inner {
-    position: relative;
+.book3d {
+  margin: 0 auto;
+  width: min(440px, 88%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  &__stage {
     width: 100%;
-    height: 100%;
+    height: 560px;
+    cursor: grab;
+    touch-action: pan-y; // vertical page scroll still works, horizontal drag turns the book
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  }
+
+  &__caption {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    font-family: $font;
+    text-transform: uppercase;
     text-align: center;
-    transition: transform 0.8s;
-    transform-style: preserve-3d;
-  }
-  
-  .flip-box:hover .flip-box-inner {
-    transform: rotateY(180deg);
-  }
-  
-  .flip-box-front, .flip-box-back {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    -webkit-backface-visibility: hidden;
-    backface-visibility: hidden;
-  }
-  
-  .flip-box-front {
-    background-color: #bbb;
-    color: black;
-  }
-  
-  .flip-box-back {
-    background-color:#181818;
-    color: white;
-    transform: rotateY(180deg);
+
+    h2 {
+      margin: 0;
+      font-size: clamp(2rem, 8vw, 2.8rem);
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: 0.06em;
+      color: $light;
+    }
+
+    span {
+      font-size: 1.5rem;
+      letter-spacing: 0.3em;
+      color: $accent-text;
+    }
+
+    em {
+      font-style: normal;
+      font-size: 0.95rem;
+      letter-spacing: 0.22em;
+      color: rgba(255, 255, 255, 0.5);
+    }
   }
 
   @include mobile {
-
-  .flip-box{
-    width: 80%;
+    &__stage {
+      height: 440px;
+    }
   }
-
 }

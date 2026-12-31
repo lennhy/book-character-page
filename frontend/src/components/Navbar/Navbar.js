@@ -1,20 +1,27 @@
-import { NavLink } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
 import "./navbar.scss";
+import FilmsLink from "../FilmsLink/FilmsLink";
 import logo from '../../assets/polyverge-logo.png';
 
 const Navbar = () => {
+  const { pathname } = useLocation();
+  const onLanding = pathname === "/";
+
+  // black banner behind the nav once the page has scrolled under it
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const check = () => setScrolled(window.scrollY > 8);
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, [pathname]);
   const addSubNav = () =>{
     // if (location.pathname !== '/'){
     return(
       <>
       {/* <NavLink className="nav-links" to="/clients">CLient Work</NavLink> */}
       <NavLink className="nav-links" to="/videopage">What I Do</NavLink>
-      <a
-        className="nav-links"
-        href="https://www.youtube.com/@Polyverge"
-        target="_blank"
-        rel="noopener noreferrer">Films And Series
-      </a>
       <NavLink className="nav-links" to="/novels">Illustrated Novels</NavLink>
       <NavLink className="nav-links" to="/illustrations">Art</NavLink>
       </>
@@ -24,15 +31,25 @@ const Navbar = () => {
   }
   return (
     <>
-      <nav className="navigation">
+      <nav className={`navigation ${scrolled ? "is-scrolled" : ""}`}>
         <div className="left">
-        <NavLink id="logo" to="/"> <img src={logo} className="" alt="logo"/> </NavLink>
-        </div>
-        <div className="right">
+          {/* the logo shows on the landing page; everywhere else it's a clear way back */}
+          {onLanding ? (
+            <NavLink id="logo" to="/"> <img src={logo} className="" alt="polyverge"/> </NavLink>
+          ) : (
+            <NavLink className="nav-links nav-home" to="/">Home</NavLink>
+          )}
           {addSubNav()}
           <NavLink className="nav-links" to="/newsletter">Newsletter</NavLink>
-          <NavLink className="nav-links nav-cta" to="/serviceinquiry">Work With Me</NavLink>
-
+        </div>
+        <div className="right">
+          <FilmsLink className="nav-links" />
+          <NavLink className="nav-links nav-cta" to="/serviceinquiry">
+            <span className="cta-swap">
+              <span>Start your video campaign</span>
+              <span aria-hidden="true">Let's work together</span>
+            </span>
+          </NavLink>
         </div>
       </nav>
     </>

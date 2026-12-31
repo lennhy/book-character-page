@@ -5,6 +5,37 @@
     @content;
   }
 }
+// phones, upright or sideways. keep in sync with PHONE in CubeFace.js
+@mixin phone {
+  @media (max-width: $mobile-breakpoint), (max-height: 500px) and (pointer: coarse) {
+    @content;
+  }
+}
+// hover styles only for a real mouse. on touch screens a tap counts as a hover and
+// the style then sticks to whatever was last under the finger
+@mixin mouse {
+  @media (hover: hover) { @content; }
+}
+// the site's one button style: blue at rest, sweeps to red on hover, and stays red
+// (.active) while the page it leads to is open
+@mixin cta($rest: rgba($accent, 0.35), $hover: $accent-text) {
+  color: #fff;
+  background: linear-gradient(to right, $rest 50%, $hover 50%);
+  background-size: 210% 100%;
+  background-position: left bottom;
+  border: 0;
+  border-radius: 4px;
+  transition: all 0.5s ease;
+  &:focus-visible,
+  &:active,
+  &.active {
+    color: #fff;
+    background-position: right bottom;
+  }
+  @include mouse {
+    &:hover { color: #fff; background-position: right bottom; }
+  }
+}
 @mixin center-element {
   display: flex;
   justify-content: center;

@@ -1,0 +1,41 @@
+@use "../../styles/partials/variables" as *;
+
+// full-screen loader: the hologram sits in the middle of a dark, softly lit page
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: radial-gradient(ellipse at 50% 50%, #0b1118 0%, $dark 65%);
+  transition: opacity 0.45s ease;
+
+  &--leaving { opacity: 0; pointer-events: none; }
+
+  &__stage {
+    position: absolute;
+    inset: 0;
+    canvas { display: block; width: 100% !important; height: 100% !important; }
+  }
+
+  // small, right below the hologram. it sits a bit higher on upright screens, where the model is smaller
+  &__text {
+    position: absolute;
+    top: 68%;
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding-left: 0.4em; // evens out the space after the last letter
+    color: $light;
+    font-size: 22px;
+    line-height: 1;
+    letter-spacing: 0.4em;
+    text-align: center;
+    text-transform: uppercase;
+    animation: loader-text 0.8s ease both; // fades in with the hologram
+
+    @media (max-aspect-ratio: 1/1) { top: 59%; }
+  }
+}
+
+@keyframes loader-text {
+  from { opacity: 0; }
+}

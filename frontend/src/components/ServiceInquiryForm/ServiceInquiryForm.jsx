@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import "./service-inquiry-form.scss";
+import PageShell from "../PageShell/PageShell";
 
 /*
   contactform.jsx
@@ -10,6 +12,9 @@ import React, { useState } from "react";
   - locally: put REACT_APP_WEB3FORMS_KEY=your-key in a .env file
   - on aws amplify: add REACT_APP_WEB3FORMS_KEY in environment variables
 */
+
+// swap this file in frontend/public/screens to change the picture
+const PICTURE = { backgroundImage: `url(${process.env.PUBLIC_URL}/screens/statue.jpg)` };
 
 const ACCESS_KEY = process.env.REACT_APP_WEB3FORMS_KEY;
 
@@ -100,197 +105,87 @@ export default function ServiceInquiryForm() {
 
   if (status === "success") {
     return (
-      <main style={styles.page}>
-        <div style={{ ...styles.card, textAlign: "center" }}>
-          <h1 style={styles.heading}>message sent</h1>
-          <p style={styles.sub}>
-            thanks for reaching out. i'll get back to you soon.
-          </p>
-          <button style={styles.secondary} onClick={() => setStatus("idle")}>
-            send another message
-          </button>
+      <PageShell title="contact" className="postcard-page">
+        <div className="postcard postcard--sent">
+          <div className="postcard__image" style={PICTURE} aria-hidden="true" />
+          <div className="postcard__right">
+            <h1 className="postcard__title">message <span className="postcard__mark">sent</span></h1>
+            <p className="postcard__lede">thanks for reaching out. i'll get back to you soon.</p>
+            <button className="postcard__send" onClick={() => setStatus("idle")}>
+              send another
+            </button>
+          </div>
         </div>
-      </main>
+      </PageShell>
     );
   }
 
   return (
-    <main style={styles.page}>
-      <form style={styles.card} onSubmit={handleSubmit} noValidate>
-        <h1 style={styles.heading} >let's work together</h1>
-        <p style={styles.sub}>
-          tell me about your project and i'll get back to you.
-        </p>
+    <PageShell title="contact" className="postcard-page">
+      <form className="postcard" onSubmit={handleSubmit} noValidate>
+        <div className="postcard__image" style={PICTURE} aria-hidden="true" />
 
-        {/* hidden spam trap — keep display: none */}
-        <input
-          type="checkbox"
-          name="botcheck"
-          style={{ display: "none" }}
-          tabIndex={-1}
-          autoComplete="off"
-        />
+        <div className="postcard__right">
+          <h1 className="postcard__title">let's work <span className="postcard__mark">together</span></h1>
+          <p className="postcard__lede">
+            tell me about your project and i'll get back to you.
+            <br />
+            commercial &amp; brand video, ai vfx and more.
+          </p>
 
-        <label style={styles.label}>
-          name *
+          {/* hidden spam trap, keep display: none */}
           <input
-            style={styles.input}
-            type="text"
-            value={form.name}
-            onChange={update("name")}
-            placeholder="your name"
+            type="checkbox"
+            name="botcheck"
+            style={{ display: "none" }}
+            tabIndex={-1}
+            autoComplete="off"
           />
-        </label>
 
-        <label style={styles.label}>
-          email *
-          <input
-            style={styles.input}
-            type="email"
-            value={form.email}
-            onChange={update("email")}
-            placeholder="you@example.com"
-          />
-        </label>
-
-        <div style={styles.row}>
-          <label style={{ ...styles.label, flex: 1 }}>
-            project type
-            <select
-              style={styles.input}
-              value={form.projectType}
-              onChange={update("projectType")}
-            >
-              <option value="">select one</option>
-              {projectTypes.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
+          <label>
+            name *
+            <input type="text" value={form.name} onChange={update("name")} placeholder="your name" />
           </label>
 
-          <label style={{ ...styles.label, flex: 1 }}>
-            budget
-            <input
-              style={styles.input}
-              type="text"
-              value={form.budget}
-              onChange={update("budget")}
-              placeholder="what's your budget range?"
+          <label>
+            email *
+            <input type="email" value={form.email} onChange={update("email")} placeholder="you@example.com" />
+          </label>
+
+          <div className="postcard__row">
+            <label>
+              project type
+              <select value={form.projectType} onChange={update("projectType")}>
+                <option value="">select one</option>
+                {projectTypes.map((t) => (
+                  <option key={t} value={t}>{t}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              budget
+              <input type="text" value={form.budget} onChange={update("budget")} placeholder="budget range" />
+            </label>
+          </div>
+
+          <label>
+            message *
+            <textarea
+              value={form.message}
+              onChange={update("message")}
+              placeholder="what are you looking to create? include dates, locations or links."
             />
           </label>
+
+          {error && <p className="postcard__error">{error}</p>}
+
+          <div className="postcard__foot">
+            <button type="submit" className="postcard__send" disabled={status === "sending"}>
+              {status === "sending" ? "sending..." : "send message"}
+            </button>
+          </div>
         </div>
-
-        <label style={styles.label}>
-          message *
-          <textarea
-            style={{ ...styles.input, minHeight: 140, resize: "vertical" }}
-            value={form.message}
-            onChange={update("message")}
-            placeholder="what are you looking to create? include dates, locations or links if you have them."
-          />
-        </label>
-
-        {error && <p style={styles.error}>{error}</p>}
-
-        <button
-          type="submit"
-          style={{ ...styles.primary, opacity: status === "sending" ? 0.6 : 1 }}
-          disabled={status === "sending"}
-        >
-          {status === "sending" ? "sending..." : "send message"}
-        </button>
       </form>
-    </main>
+    </PageShell>
   );
 }
-
-const styles = {
-  page: {
-    minHeight: "100vh",
-    background: "#0b0b0d",
-    color: "#f2f2f2",
-    fontFamily: "Inter, system-ui, -apple-system, sans-serif",
-    padding: "48px 24px",
-    boxSizing: "border-box",
-    display: "flex",
-    justifyContent: "center",
-    marginTop:"60px"
-  },
-  card: {
-    width: "100%",
-    maxWidth: 640,
-    background: "#151519",
-    border: "1px solid #24242b",
-    borderRadius: 14,
-    padding: "32px 28px",
-    boxSizing: "border-box",
-    display: "flex",
-    flexDirection: "column",
-    gap: 18,
-  },
-  heading: {
-    fontSize: "clamp(26px, 4vw, 36px)",
-    fontWeight: 700,
-    letterSpacing: "-0.02em",
-    margin: 0,
-    textTransform: "uppercase"
-  },
-  sub: {
-    color: "#9a9aa3",
-    margin: "-8px 0 4px",
-  },
-  row: {
-    display: "flex",
-    gap: 16,
-    flexWrap: "wrap",
-  },
-  label: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 6,
-    fontSize: 13,
-    color: "#9a9aa3",
-    minWidth: 200,
-    textAlign: "left"
-  },
-  input: {
-    background: "#0b0b0d",
-    border: "1px solid #2e2e36",
-    borderRadius: 8,
-    padding: "12px 14px",
-    color: "#f2f2f2",
-    fontSize: 15,
-    fontFamily: "inherit",
-    outline: "none",
-  },
-  error: {
-    color: "#ff6b6b",
-    fontSize: 14,
-    margin: 0,
-  },
-  primary: {
-    padding: "14px 18px",
-    background: "#f2f2f2",
-    color: "#0b0b0d",
-    border: "none",
-    borderRadius: 8,
-    fontSize: 15,
-    fontWeight: 600,
-    cursor: "pointer",
-  },
-  secondary: {
-    padding: "14px 18px",
-    background: "transparent",
-    color: "#f2f2f2",
-    border: "1px solid #3a3a44",
-    borderRadius: 8,
-    fontSize: 15,
-    fontWeight: 600,
-    cursor: "pointer",
-    alignSelf: "center",
-  },
-};
-
-

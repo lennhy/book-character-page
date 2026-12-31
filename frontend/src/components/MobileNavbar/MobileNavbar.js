@@ -1,28 +1,26 @@
-import { NavLink } from "react-router-dom"; // import Link in addition to other Components
+import { NavLink } from "react-router-dom";
+import FilmsLink from "../FilmsLink/FilmsLink";
 import "./mobile-navbar.scss";
 
-const MobileNavbar = ({scale, toggle}) => {
+const MobileNavbar = ({ open, toggle }) => {
+  // while closed the links must not be reachable with the keyboard
+  const tab = open ? 0 : -1;
   return (
-    <>
-      <nav className="mobile-navigation" style={{'width': scale}}>
-        <NavLink to="/videopage" onClick={toggle}>What I do</NavLink>
-         <a 
-            href="https://www.youtube.com/@Polyverge"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={toggle}
-          >
-            Films & Series
-          </a>
-          {/* <NavLink className="nav-links" to="/film" onClick={toggle}>Film</NavLink> */}
-          <NavLink to="/novels" onClick={toggle}>Illustrated Novels</NavLink>
-          <NavLink  to="/illustrations" onClick={toggle}>Art</NavLink>
-          <NavLink to="/newsletter" onClick={toggle}>Newsletter</NavLink>
-          <NavLink to="/serviceinquiry" className="mobile-cta" onClick={toggle}>Work With Me</NavLink>
-          {/* <a className="nav-links" target="_blank"href="https://polyverge.kit.com/12bb684e5a">Newsletter</a> */}
-          {/* <NavLink className="nav-links" to="//www.polyverge.shop"  onClick={toggle} target={"_blank"} rel="noopener noreferrer">Shop</NavLink> */}
-      </nav>
-    </>
+    <nav className={`mobile-navigation ${open ? "is-open" : ""}`} aria-hidden={!open}>
+      <div className="mobile-navigation__links">
+        <NavLink to="/videopage" onClick={toggle} tabIndex={tab}>What I do</NavLink>
+        <NavLink to="/novels" onClick={toggle} tabIndex={tab}>Illustrated Novels</NavLink>
+        <NavLink to="/illustrations" onClick={toggle} tabIndex={tab}>Art</NavLink>
+        <NavLink to="/newsletter" onClick={toggle} tabIndex={tab}>Newsletter</NavLink>
+      </div>
+      <FilmsLink onClick={toggle} tabIndex={tab} />
+      <NavLink to="/serviceinquiry" className="mobile-cta" onClick={toggle} tabIndex={tab}>
+        <span className="cta-swap">
+          <span>Start your video campaign</span>
+          <span aria-hidden="true">Let's work together</span>
+        </span>
+      </NavLink>
+    </nav>
   );
 };
 

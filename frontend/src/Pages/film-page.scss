@@ -1,6 +1,7 @@
-// the video is never wider than 560px or the screen (minus 16px each side) and keeps a 16:9 shape
-.page-container iframe {
-  width: min(560px, calc(100% - 32px));
+// the video is never wider than 960px or the screen and keeps a 16:9 shape
+.film-page iframe {
+  width: min(960px, 100%);
   height: auto;
   aspect-ratio: 16 / 9;
+  align-self: center;
 }
