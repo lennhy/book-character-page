@@ -52,10 +52,14 @@
 //   height: 300px;
 // }
 .image-gallery__thumb{
+  max-width: 100%;
 }
 .image-gallery__thumb img{
+  box-sizing: border-box;
   height: 400px;
   width: auto;
+  max-width: calc(100% - 20px); // never wider than the screen
+  object-fit: cover;
   margin: 10px;
   border-radius: 10px;
   box-shadow: 0 5px 30px rgba(0,0,0,0.9);
@@ -66,5 +70,14 @@
 
   .image-gallery{
     flex-flow: column;
+    width: 100%;
+  }
+  // full width, whole picture, whatever its shape
+  .image-gallery__thumb img{
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    margin: 0 0 16px;
   }
 }
