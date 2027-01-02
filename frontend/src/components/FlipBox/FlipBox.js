@@ -18,6 +18,23 @@ function canvasTexture(w, h, draw) {
   return t;
 }
 
+// the title down the spine, always short enough to fit
+function drawSpine(g, w, h) {
+  g.save();
+  g.fillStyle = "#0d0d10";
+  g.fillRect(0, 0, w, h);
+  g.translate(w / 2, h / 2);
+  g.rotate(Math.PI / 2);
+  g.fillStyle = "#e8edf3";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.font = "64px 'Bebas Neue', Impact, sans-serif";
+  const fit = Math.min(1, (h * 0.86) / g.measureText(TITLE).width);
+  g.scale(fit, fit);
+  g.fillText(TITLE, 0, 0);
+  g.restore();
+}
+
 export default function FlipBox() {
   const mountRef = useRef(null);
 
@@ -34,7 +51,7 @@ export default function FlipBox() {
     mount.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(30, 1, 5, 30);
     camera.position.set(0, 0, 12.8);
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.75));
@@ -79,23 +96,21 @@ export default function FlipBox() {
     const spineMat = new THREE.MeshStandardMaterial({
       roughness: 0.5,
       metalness: 0.15,
-      map: canvasTexture(128, 512, (g, w, h) => {
-        g.fillStyle = "#0d0d10";
-        g.fillRect(0, 0, w, h);
-        g.translate(w / 2, h / 2);
-        g.rotate(Math.PI / 2);
-        g.fillStyle = "#e8edf3";
-        g.textAlign = "center";
-        g.textBaseline = "middle";
-        g.font = "64px 'Bebas Neue', Impact, sans-serif";
-        g.fillText(TITLE, 0, 0);
-      }),
+      map: canvasTexture(128, 512, drawSpine),
     });
+    // the font may arrive after the first draw: draw the title again once it is there
+    let gone = false;
+    document.fonts?.load("64px 'Bebas Neue'", TITLE).then(() => {
+      if (gone) return;
+      const { image } = spineMat.map;
+      drawSpine(image.getContext("2d"), image.width, image.height);
+      spineMat.map.needsUpdate = true;
+    }).catch(() => {});
 
-    let frontBoard, backBoard, pages, spine;
+    let frontBoard, backBoard, pages, spine, spineArt;
     const build = () => {
       if (frontBoard) {
-        [frontBoard, backBoard, pages, spine].forEach((m) => {
+        [frontBoard, backBoard, pages, spine, spineArt].forEach((m) => {
           book.remove(m);
           m.geometry.dispose();
         });
@@ -109,9 +124,15 @@ export default function FlipBox() {
         pagesSide, pagesPlain, pagesSide, pagesSide, pagesPlain, pagesPlain,
       ]);
       pages.position.x = 0.05;
-      spine = new THREE.Mesh(new THREE.BoxGeometry(0.1, H, T), [leather, spineMat, leather, leather, leather, leather]);
+      // the spine fills the gap between the covers and never shares a face with them:
+      // two faces at the same depth flicker through each other
+      spine = new THREE.Mesh(new THREE.BoxGeometry(0.1, H, T - BOARD * 2), leather);
       spine.position.x = -W / 2 + 0.05;
-      book.add(frontBoard, backBoard, pages, spine);
+      // its title is a sheet laid just over the whole left side
+      spineArt = new THREE.Mesh(new THREE.PlaneGeometry(T, H), spineMat);
+      spineArt.rotation.y = -Math.PI / 2;
+      spineArt.position.x = -W / 2 - 0.004;
+      book.add(frontBoard, backBoard, pages, spine, spineArt);
     };
     build();
 
@@ -217,6 +238,7 @@ export default function FlipBox() {
     loop();
 
     return () => {
+      gone = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
       el.removeEventListener("pointerdown", down);
